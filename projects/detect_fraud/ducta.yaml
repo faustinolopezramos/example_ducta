@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=.ducta/schema/project.json
+#
+# Detección de fraude en tarjetas de crédito. Medallion (Bronze -> Silver -> Gold) y un
+# modelo XGBoost con validación temporal y puerta contra un baseline.
+version: 2
+project: detect_fraud
+description: >
+  Medallion sobre creditcard.csv (284 807 transacciones, 0,17 % fraude) y un modelo
+  XGBoost que se registra solo si supera a un baseline en la clase fraude.
+
+paths: {input: ., output: data}
+
+settings:
+  mode: local
+  max_parallel_nodes: 1
+  fail_on_error: true
+  evidence_level: record
+  # Semilla fija para que cada ejecución sea repetible.
+  random_seed: 42
+  spark_config:
+    # Fechas y horas que no dependen de la zona horaria de la máquina.
+    spark.sql.session.timeZone: UTC
+
+  mlops_enabled: true
+  mlops_required: false
+  # Una carpeta de registro por entorno, junto a sus datos (data/dev/models,
+  # data/prod/models...): ${paths.output} y ${env} se expanden.
+  mlops_path: ${paths.output}/${env}/models
+
+  quality:
+    enabled: true
+    output:
+      format: json
+      base_path: ${paths.output}/${env}/quality
+
+# Formato y contrato de calidad por capa, escritos una sola vez.
+defaults:
+  catalog:
+    "bronze.*": {format: parquet, quality: {empty_dataset: true}}
+    "silver.*": {format: parquet, quality: {empty_dataset: true}}
+    "gold.*": {format: parquet, quality: {empty_dataset: true}}
+
+environments:
+  dev:
+    settings:
+      max_parallel_nodes: 1
+      execution_timeout_seconds: 1800
+      log_level: DEBUG
+  prod:
+    settings:
+      mlops_required: true
+      max_parallel_nodes: 2
+      execution_timeout_seconds: 3600

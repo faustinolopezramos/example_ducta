@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: Bronze — customers and products from CSV to Delta
+requires_dates: false
+metadata: {tags: [bronze, dimensions, csv]}
+
+# The read is declarative (catalog.yaml points at the CSVs and Ducta loads
+# them); the functions in src/dimensions.py only type the columns.
+nodes:
+  bronze.ingest_customers:
+    description: Customers CSV to Delta, no transformation
+    run: src.dimensions:ingest_customers
+    inputs: {customers_raw: seed.customers}
+    outputs: [bronze.dimensions.customers]
+
+  bronze.ingest_products:
+    description: Products CSV to Delta, no transformation
+    run: src.dimensions:ingest_products
+    inputs: {products_raw: seed.products}
+    outputs: [bronze.dimensions.products]

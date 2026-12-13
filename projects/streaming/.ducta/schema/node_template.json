@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "description": "templates/nodes/<name>.yaml: a reusable node",
+  "required": [
+    "node"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "description": {
+      "type": "string"
+    },
+    "params": {
+      "type": "object",
+      "description": "name: default, or {type, default, description}; no default means the instance must set it in 'with'"
+    },
+    "node": {
+      "type": "object",
+      "description": "The node, with ${params.<name>} placeholders"
+    }
+  }
+}

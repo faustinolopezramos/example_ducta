@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: ML — final grade (G3) regression with XGBoost
+type: ml
+requires_dates: false
+depends_on: [golden.transformation]
+# Applied by the training node through ducta.mlrun.split_dataframe (src/ml.py).
+split: {method: random, test_size: 0.2, seed: 42}
+hyperparams_config: student_performance                 # its grid in hyperparams.yaml
+metadata: {tags: [ml, regression, xgboost, performance]}
+
+nodes:
+  uc.performance_features:
+    description: Leakage-free features for final-grade regression
+    run: src.ml:prepare_performance_features
+    inputs: {student_summary: golden.education.student_summary}
+    outputs: [uc.ml.performance_features]
+
+  uc.student_performance:
+    description: XGBoost regressor predicting the final grade G3
+    run: src.ml:train_performance_model
+    ml_stage: training
+    inputs: {performance_features: uc.ml.performance_features}
+    outputs: [uc.student_performance.result]
+    quality:
+      fail_fast: false
+      checks:
+        empty_dataset: true
+        null_rate: {columns: [G3], threshold: 0.0}
+      gate:
+        min_pass_rate: 0.95
+        score_threshold: 0.8
+        required_checks: [empty_dataset, null_rate]
+        on_fail: skip_downstream

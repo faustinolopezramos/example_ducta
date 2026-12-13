@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=.ducta/schema/catalog.json
+#
+# Empty on purpose: every node in this project is a stream node, and stream
+# nodes declare their Kafka / Delta sources and sinks inline
+# (pipelines/redpanda_fraud_lakehouse_stream.yaml).
+{}

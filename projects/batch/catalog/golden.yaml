@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../.ducta/schema/catalog.json
+#
+# Derived metrics and the ML targets (pipelines/golden.transformation.yaml).
+golden.education.student_summary:
+  description: Per-student performance score and the At_Risk flag (an ML target)
+
+golden.education.education_cost_summary:
+  description: Per-programme total cost and the High_Cost_Country flag (an ML target)
+
+golden.education.universities_summary:
+  description: Per-university programmes on offer and their average costs, one row per university
+

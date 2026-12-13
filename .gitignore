@@ -1,0 +1,50 @@
+# Nothing a run produces belongs in this repository. Every demo fetches or
+# reads its own sources at run time — none of them ship a replayed snapshot.
+
+# ── Secrets ────────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Run output: lake, quality reports, checkpoints ─────────────────────────
+data/
+seed_data/**/output/
+
+# ── Downloaded input data (each README says where to get it; not ours to redistribute)
+projects/detect_fraud/creditcard.csv
+projects/batch/source_data/*.csv
+
+# ── Ducta workspace: run certificates, chain state ─────────────────────────
+# The JSON Schemas in .ducta/schema/ are config, not output: commit them so every
+# editor completes and checks the YAML (refresh: `ducta config schema --out .`).
+.ducta/*
+!.ducta/schema/
+
+# ── MLOps artefacts: registry, experiments, audit logs, model binaries ─────
+models/
+mlruns/
+*.pkl
+*.joblib
+*.bst
+
+# ── Logs ───────────────────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── Vendored JDBC / connector jars (declare them, don't commit them) ───────
+lib/jdbc/
+*.jar
+
+# ── Python ─────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ── macOS / editor debris ──────────────────────────────────────────────────
+.DS_Store
+# Claude Code's per-machine settings (the shared .claude/settings.json is config)
+.claude/settings.local.json
+.!*
+*.swp

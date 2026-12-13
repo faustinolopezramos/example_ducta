@@ -1,0 +1,49 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Redpanda Connect — synthetic order-event generator
+# Produces one JSON event per second to the topic `orders-events`.
+# The schema matches what the Silver layer parses (enrich_orders_stream_static_join
+# in src/streaming_orders.py): order_id, customer_id, product_id, quantity,
+# unit_price, order_time, channel, payment_method
+#
+# customer_id in [1, 300] and product_id in [1, 150] — the same ranges that
+# scripts/generate_seed_data.py uses for the 300 rows of seed_data/customers.csv
+# and the 150 rows of seed_data/products.csv. If the ranges do not match, Silver's
+# stream-static join finds no match and customer_segment/product_category come out
+# null for every row — the whole point of this demo is that they match.
+#
+# Variables (injected by docker-compose.yml):
+#   REDPANDA_BROKERS  → internal broker (redpanda:29092)
+#   REDPANDA_TOPIC    → orders-events
+# ─────────────────────────────────────────────────────────────────────────────
+
+input:
+  generate:
+    interval: 1s
+    mapping: |
+      let seed = timestamp_unix_nano()
+
+      root.order_id      = uuid_v4()
+      root.customer_id   = random_int(seed: $seed + 1, min: 1, max: 300)
+      root.product_id    = random_int(seed: $seed + 2, min: 1, max: 150)
+      root.quantity      = random_int(seed: $seed + 3, min: 1, max: 5)
+
+      # Price in [5.00, 500.00] with 2 decimals (DOUBLE in Silver). Deliberately not
+      # derived from products.csv: the selling price on an order can differ from the
+      # catalogue's base_price (discounts, promotions); Silver keeps both instead of
+      # assuming they are the same figure.
+      root.unit_price    = random_int(seed: $seed + 4, min: 500, max: 50000).number() / 100
+
+      root.channel       = ["web","app","store"].index(random_int(seed: $seed + 5, min: 0, max: 2))
+      root.payment_method = ["card","paypal","cash","wallet"].index(random_int(seed: $seed + 6, min: 0, max: 3))
+
+      # ISO-8601 / RFC3339 → Spark lo parsea como TIMESTAMP.
+      root.order_time    = now()
+
+output:
+  kafka:
+    addresses: [ "${REDPANDA_BROKERS:redpanda:29092}" ]
+    topic: "${REDPANDA_TOPIC:orders-events}"
+    client_id: orders-generator
+    # Keying by customer keeps customer_id events in order within a partition.
+    key: ${! json("customer_id") }
+    max_in_flight: 1

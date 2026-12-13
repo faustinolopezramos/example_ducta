@@ -1,0 +1,132 @@
+{
+  "type": "object",
+  "description": "hyperparams.yaml: one search per key; a pipeline names its key with hyperparams_config",
+  "additionalProperties": {
+    "type": "object",
+    "description": "A search: name it in the pipeline with hyperparams_config",
+    "additionalProperties": false,
+    "properties": {
+      "algorithm": {
+        "enum": [
+          "grid",
+          "random",
+          "bayesian"
+        ],
+        "default": "grid"
+      },
+      "n_trials": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Default: grid 1, random 30, bayesian 50"
+      },
+      "cv_folds": {
+        "type": "integer",
+        "minimum": 2,
+        "default": 5
+      },
+      "objective": {
+        "type": "object",
+        "required": [
+          "metric",
+          "type"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "type": "string",
+            "description": "A validation metric the training node logs (val_...)"
+          },
+          "type": {
+            "enum": [
+              "maximize",
+              "minimize"
+            ]
+          }
+        }
+      },
+      "search_space": {
+        "type": "object",
+        "description": "Parameter -> a list of values, a range or a condition",
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "array",
+              "minItems": 1
+            },
+            {
+              "type": "object",
+              "description": "A range: whole numbers when min, max and step are whole",
+              "required": [
+                "min",
+                "max"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "step": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "log": {
+                  "type": "boolean",
+                  "description": "Sample on a log scale (min > 0)"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "description": "Searched only with its parent's value (one level)",
+              "required": [
+                "depends_on"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "depends_on": {
+                  "type": "object",
+                  "required": [
+                    "param",
+                    "mapping"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "param": {
+                      "type": "string"
+                    },
+                    "mapping": {
+                      "type": "object",
+                      "description": "Parent value -> the values of this parameter",
+                      "additionalProperties": {
+                        "type": "array",
+                        "minItems": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "storage": {
+        "type": "string",
+        "description": "bayesian: Optuna storage URL"
+      },
+      "pruner": {
+        "enum": [
+          "median",
+          "hyperband",
+          "none"
+        ]
+      },
+      "study_name": {
+        "type": "string",
+        "description": "bayesian: resumed from storage"
+      }
+    }
+  }
+}

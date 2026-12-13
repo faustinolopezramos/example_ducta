@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: Gold — features de transacción para el modelo
+requires_dates: false
+depends_on: [silver.clean]
+metadata: {tags: [gold, features, fraud]}
+
+nodes:
+  gold.build_features:
+    description: Hora relativa, monto logarítmico, indicadores; V1..V28 tal cual
+    run: src.gold:build_features
+    inputs: {transactions: silver.fraud.transactions}
+    outputs: [gold.fraud.features]
+    quality:
+      empty_dataset: true
+      null_rate: {columns: [Hour_of_day, Log_Amount, Is_night, Is_zero_amount, Class], threshold: 0.0}
+      range: {column: Hour_of_day, min: 0, max: 24}
+      gate: {max_errors: 0, on_fail: skip_downstream}

@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../.ducta/schema/profiles.json
+# The dimension checks, shared by the Lambda pipelines and the hybrid one:
+# both clean the same CSVs and must guarantee the same things.
+customers_dimension:
+  checks:
+    null_rate: {columns: [customer_id, segment, country], threshold: 0.0}
+    business_rules:
+      rule_type: sql
+      rules: ["segment IN ('VIP', 'regular', 'nuevo')"]
+    duplicates: {columns: [customer_id], max_duplicate_rate: 0.0}
+products_dimension:
+  checks:
+    null_rate: {columns: [product_id, category, base_price], threshold: 0.0}
+    range: {column: base_price, min: 0.0}
+    duplicates: {columns: [product_id], max_duplicate_rate: 0.0}

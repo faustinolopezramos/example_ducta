@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "description": "templates/pipelines/<name>.yaml: a subpipeline, used as `use: pipeline:<name>`",
+  "required": [
+    "nodes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "description": {
+      "type": "string"
+    },
+    "params": {
+      "type": "object"
+    },
+    "nodes": {
+      "type": "object",
+      "description": "Nodes, names and datasets may use ${params.x}"
+    },
+    "catalog": {
+      "type": "object",
+      "description": "Entries for the datasets it writes"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+#
+# El split temporal entrena con las transacciones más antiguas y evalúa con las más
+# recientes: así se simula lo que pasa en producción, donde el modelo nunca ve el futuro.
+description: ML — detección de fraude con XGBoost, validación temporal y puerta contra baseline
+type: ml
+requires_dates: false
+depends_on: [gold.features]
+model_version: "1.0.0"
+
+hyperparams: {n_estimators: 300, max_depth: 6, learning_rate: 0.05, subsample: 0.8, colsample_bytree: 0.8}
+
+split: {method: temporal, time_col: Time, test_size: 0.2, val_size: 0.2}
+
+nodes:
+  train_fraud_model:
+    description: XGBoost sobre las features; registra el modelo solo si supera al baseline
+    run: src.ml:train_fraud_model
+    ml_stage: training
+    inputs: {features: gold.fraud.features}
+    outputs: [gold.fraud.model_metrics]

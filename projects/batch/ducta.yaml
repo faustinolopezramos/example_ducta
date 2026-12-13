@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=.ducta/schema/project.json
+version: 2
+project: education
+description: >
+  Medallion over a SQL Server education dataset — Bronze (declarative JDBC),
+  Silver, Gold — and three XGBoost models with baseline gates.
+
+paths: {input: data, output: data}
+
+settings:
+  mode: local
+  spark_config:
+    # Dates and timestamps must not depend on the machine's time zone.
+    spark.sql.session.timeZone: UTC
+
+  # Reproducibility and lineage
+  random_seed: 42
+  enable_data_fingerprinting: true
+
+  # Declarative JDBC ingestion: the connection lives in sources.yaml,
+  # credentials in the environment (DUCTA_CONNECT_USER / _PASSWORD).
+  ingestion: {sources_path: sources.yaml}
+
+  # MLOps: the three ml.* pipelines train XGBoost models.
+  mlops_enabled: true
+  mlops_required: false
+  # One registry per environment, next to that environment's data
+  # (data/dev/models, data/prod/models...): ${paths.output} and ${env} are expanded.
+  mlops_path: ${paths.output}/${env}/models
+  hyperparams_config_path: hyperparams.yaml
+
+  quality:
+    enabled: true
+    output:
+      format: json
+      base_path: ${paths.output}/${env}/quality
+
+# What a dataset gets unless it sets its own, by glob, in order — written once
+# instead of on each of the fourteen datasets in catalog/. A contract
+# (`quality`) on the bronze, silver, gold and feature datasets means no node
+# reads an empty table without failing first.
+defaults:
+  catalog:
+    "bronze.*": {format: parquet, quality: {empty_dataset: true}}
+    "silver.*": {format: parquet, quality: {empty_dataset: true}}
+    "golden.*": {format: parquet, quality: {empty_dataset: true}}
+    "uc.*": {format: parquet}
+    "uc.ml.*": {quality: {empty_dataset: true}}
+
+environments:
+  # Fast iteration: serial, verbose, no fingerprinting. Experiment tracking stays
+  # on (the base setting): the ml.* pipelines register their models through it.
+  dev:
+    settings:
+      enable_data_fingerprinting: false
+      max_parallel_nodes: 1
+      execution_timeout_seconds: 1800
+      log_level: DEBUG
+
+  # MLOps and quality validation before prod.
+  sandbox:
+    settings: {max_parallel_nodes: 2, execution_timeout_seconds: 3600}
+
+  # Tracking is mandatory: if MLOps fails to start, the run aborts.
+  prod:
+    settings:
+      mlops_required: true
+      max_parallel_nodes: 4
+      execution_timeout_seconds: 7200
+
+# Sentinel re-runs a failed dev node when the cause is infrastructure. It is a
+# top-level block: nested under `environments:` it would be read as an
+# environment called "sentinel" and silently switched off.
+sentinel:
+  enabled: true
+  environments: [dev]        # where it may re-run — never a protected one
+  retry_infra: {max_attempts: 2, backoff_seconds: [60, 300]}
+  max_actions_per_day: 10
+  propose: {explain: true, fix_draft: true, remote: false}

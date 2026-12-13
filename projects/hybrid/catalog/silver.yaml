@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../.ducta/schema/catalog.json
+silver.dimensions.customers:
+  description: Latest record per customer; valid segment and country
+
+silver.dimensions.products:
+  description: Deduplicated products; valid category, non-negative base price
+
+# The table both layers share, by name: the speed layer's silver_orders_enriched
+# writes it (`output: silver.orders.enriched`), gold_sales_realtime_by_segment
+# streams from it, and the batch layer (gold.batch_reconciliation) reads it as a
+# plain snapshot. One declaration, so the three can never point at different
+# paths. No write mode: a stream appends (or merges); it never overwrites.
+silver.orders.enriched:
+  description: Orders enriched with customer segment and product category
+  format: delta
+  path: ${paths.output}/${env}/silver/orders_enriched
+  quality: {empty_dataset: true}
+  write:
+    partition: [order_date]
+    options: {mergeSchema: "true"}     # the stream's sink options

@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: ML — every training run of the three models in one table
+type: ml
+requires_dates: false
+
+# No depends_on: it reads what the ml.* pipelines already tracked (settings.mlops_path),
+# it does not train anything. Run it after them.
+nodes:
+  uc.run_leaderboard:
+    description: Tracked runs joined with the model each registered and its certificate
+    run: src.ml:build_run_leaderboard
+    outputs: [uc.runs.leaderboard]

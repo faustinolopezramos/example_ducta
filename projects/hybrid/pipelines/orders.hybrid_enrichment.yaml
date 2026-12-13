@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: >
+  Hybrid — a batch phase (dimensions) and then a streaming phase (enriched
+  orders) in a single execution
+type: hybrid
+requires_dates: false
+metadata: {tags: [hybrid, batch-then-streaming]}
+
+# The counterpart of gold.batch_reconciliation's note: a batch *pipeline*
+# cannot depend on a streaming one, which never completes. Inside a
+# `type: hybrid` pipeline the other direction works: Ducta runs every batch node
+# to the end with the full batch engine (parallelism, retries, quality gates)
+# and only then starts the queries — so a stream node can depend on batch
+# nodes. If the batch phase fails or a gate blocks it, no query starts.
+#
+# Runs without Docker: dimensions from seed_data/*.csv, orders from
+# seed_data/orders_events/*.json. It owns its batch nodes (a node belongs to
+# one pipeline) and writes its own tables under data/lake/<env>/hybrid/.
+nodes:
+  # ── batch phase ───────────────────────────────────────────────────────────
+  hybrid.ingest_customers:
+    description: Customers CSV to Delta
+    run: src.dimensions:ingest_customers
+    inputs: {customers_raw: seed.customers}
+    outputs: [hybrid.bronze.customers]
+
+  hybrid.ingest_products:
+    description: Products CSV to Delta
+    run: src.dimensions:ingest_products
+    inputs: {products_raw: seed.products}
+    outputs: [hybrid.bronze.products]
+
+  hybrid.clean_customers:
+    description: Latest record per customer; valid segment and country
+    run: src.dimensions:clean_customers
+    inputs: {customers: hybrid.bronze.customers}
+    outputs: [hybrid.silver.customers]
+    quality:
+      profile: customers_dimension
+      gate: {max_errors: 0}
+
+  hybrid.clean_products:
+    description: Deduplicated products; valid category, non-negative base price
+    run: src.dimensions:clean_products
+    inputs: {products: hybrid.bronze.products}
+    outputs: [hybrid.silver.products]
+    quality:
+      profile: products_dimension
+      gate: {max_errors: 0}
+
+  # ── streaming phase: starts once the dimensions above are written ─────────
+  hybrid_orders_enriched_from_files:
+    description: Enrich orders (file stream) with the dimensions the batch phase just wrote
+    kind: stream
+    after: [hybrid.clean_customers, hybrid.clean_products]
+    stream:
+      input:
+        # file_stream, not kafka: this pipeline runs with no broker. What it
+        # demonstrates is the batch → streaming handoff, not the transport.
+        format: file_stream
+        file_format: json
+        # Structured Streaming does not infer a stream's schema.
+        schema: >-
+          order_id STRING, customer_id INT, product_id INT, quantity INT,
+          unit_price DOUBLE, order_time STRING, channel STRING, payment_method STRING
+        options:
+          path: seed_data/orders_events
+          maxFilesPerTrigger: "1"           # several micro-batches instead of one
+      # The dimensions the batch phase just wrote, by catalog name (see read_lookup).
+      lookups:
+        customers: hybrid.silver.customers
+        products: hybrid.silver.products
+      transform: {key: enrich_orders_from_dimensions, module: src.hybrid_orders}
+      output:
+        format: delta
+        path: ${paths.output}/${env}/gold/orders_hybrid_enriched
+      streaming:
+        # Ducta adds <pipeline>/<node>. `ducta stream reset` starts it from the beginning.
+        checkpoint_location: ${paths.output}/${env}/_ckpt
+        output_mode: append
+        # available_now: process what exists and stop — so the command returns.
+        trigger: {type: available_now}
+    # Checked on every micro-batch, before it reaches the table: an order the dimensions
+    # cannot enrich (an unknown customer or product) blocks its batch, which goes whole to
+    # data/lake/<env>/quarantine/orders.hybrid_enrichment/hybrid_orders_enriched_from_files;
+    # every batch's verdict is in data/lake/<env>/quality/orders.hybrid_enrichment/....
+    quality:
+      checks:
+        null_rate: {columns: [customer_segment, product_category], threshold: 0.0}
+      gate: {max_errors: 0}

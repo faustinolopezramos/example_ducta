@@ -1,0 +1,3769 @@
+{
+  "$defs": {
+    "ChecksBlock": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "object"
+          }
+        ]
+      },
+      "description": "Checks plus the gate that judges them.",
+      "properties": {
+        "checks": {
+          "type": "object",
+          "description": "Checks by name: {check: true | {parameters}}",
+          "properties": {
+            "empty_dataset": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'empty_dataset' check"
+            },
+            "null_rate": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Columns to check (default: all)"
+                    },
+                    "threshold": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Largest allowed share of nulls per column (default 0.05)"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'null_rate' check"
+            },
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "expected_columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Columns the dataset must have"
+                    },
+                    "expected_schema": {
+                      "type": "object",
+                      "description": "{column: type}; the columns it must have, with their types"
+                    },
+                    "strict": {
+                      "type": "boolean",
+                      "description": "Fail on columns that are not expected"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'schema' check"
+            },
+            "row_count": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "min": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Fewest rows allowed"
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Most rows allowed"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'row_count' check"
+            },
+            "duplicates": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Columns that identify a row"
+                    },
+                    "max_duplicate_rate": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Largest allowed share of duplicate rows (default 0)"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'duplicates' check"
+            },
+            "accepted_values": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "column": {
+                      "type": "string",
+                      "description": "The column to check"
+                    },
+                    "values": {
+                      "type": "array",
+                      "description": "The values allowed"
+                    },
+                    "max_rate": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Largest allowed share of rows with another value (default 0)"
+                    },
+                    "ignore_nulls": {
+                      "type": "boolean",
+                      "description": "Nulls are not violations (default true)"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'accepted_values' check"
+            },
+            "range": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "column": {
+                      "type": "string",
+                      "description": "The column to check"
+                    },
+                    "min": {
+                      "type": [
+                        "number",
+                        "string"
+                      ],
+                      "description": "Smallest allowed value"
+                    },
+                    "max": {
+                      "type": [
+                        "number",
+                        "string"
+                      ],
+                      "description": "Largest allowed value"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'range' check"
+            },
+            "referential_integrity": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "column": {
+                      "type": "string",
+                      "description": "Column in this dataset"
+                    },
+                    "reference_dataset": {
+                      "type": "string",
+                      "description": "Dataset it must exist in"
+                    },
+                    "reference_column": {
+                      "type": "string",
+                      "description": "Column in the reference dataset"
+                    },
+                    "allow_null": {
+                      "type": "boolean",
+                      "description": "Nulls are not violations"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'referential_integrity' check"
+            },
+            "cross_table_referential": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "column": {
+                      "type": "string",
+                      "description": "Column in this dataset"
+                    },
+                    "reference_dataset": {
+                      "type": "string",
+                      "description": "Dataset it must exist in"
+                    },
+                    "reference_column": {
+                      "type": "string",
+                      "description": "Column in the reference dataset"
+                    },
+                    "allow_null": {
+                      "type": "boolean",
+                      "description": "Nulls are not violations"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'cross_table_referential' check"
+            },
+            "schema_drift": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "baseline_schema": {
+                      "type": "object",
+                      "description": "{column: type} to compare against"
+                    },
+                    "detect_missing_cols": {
+                      "type": "boolean",
+                      "description": "Fail when a baseline column is gone"
+                    },
+                    "detect_new_cols": {
+                      "type": "boolean",
+                      "description": "Fail when a column is new"
+                    },
+                    "allow_type_changes": {
+                      "type": "boolean",
+                      "description": "Tolerate a changed column type"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'schema_drift' check"
+            },
+            "anomaly_detection": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Numeric columns to compare with their history"
+                    },
+                    "z_score_threshold": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "description": "Standard deviations of the recent runs' metric that make an anomaly (default 3)"
+                    },
+                    "metrics": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "mean",
+                          "null_rate"
+                        ]
+                      },
+                      "description": "What to compare per column (default [mean])"
+                    },
+                    "window": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "description": "Recent passing runs compared (default 30)"
+                    },
+                    "min_history": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "description": "Passing runs before the series is used; until then the baseline (default 5)"
+                    },
+                    "max_relative_change": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "description": "Until then: largest change of the mean against the baseline (default 0.3)"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'anomaly_detection' check"
+            },
+            "incremental_volume": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "min_threshold_ratio": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Smallest share of the recent median to accept"
+                    },
+                    "min_historical_samples": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Runs needed first"
+                    },
+                    "window": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Recent passing runs compared (default 30)"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'incremental_volume' check"
+            },
+            "freshness": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "column": {
+                      "type": "string",
+                      "description": "Timestamp column"
+                    },
+                    "max_age_hours": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "description": "Oldest allowed data"
+                    },
+                    "max_age_business_days": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "In business days"
+                    },
+                    "holidays": {
+                      "type": "array",
+                      "description": "Dates that are not business days"
+                    },
+                    "weekends_included": {
+                      "type": "boolean",
+                      "description": "Count weekends as business days"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'freshness' check"
+            },
+            "drift_detection": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Columns to compare with the baseline"
+                    },
+                    "jensen_shannon_threshold": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Text columns: largest allowed divergence (default 0.1)"
+                    },
+                    "psi_threshold": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "description": "Number columns: largest allowed PSI over the baseline's deciles (default 0.2)"
+                    },
+                    "use_scipy": {
+                      "type": "boolean",
+                      "description": "Use SciPy for the divergence"
+                    },
+                    "min_categories": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Fewest categories to compare (default 2)"
+                    },
+                    "topk_categories": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Categories kept per column"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'drift_detection' check"
+            },
+            "statistical": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "test_type": {
+                      "type": "string",
+                      "enum": [
+                        "shapiro",
+                        "ks",
+                        "chi_square"
+                      ],
+                      "description": "The test to run (default shapiro)"
+                    },
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Columns to test"
+                    },
+                    "alpha": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1,
+                      "description": "Significance level"
+                    },
+                    "min_samples": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Fewest rows to run the test"
+                    },
+                    "max_rows": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Sample size cap"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'statistical' check"
+            },
+            "business_rules": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "rules": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "One expression per rule"
+                    },
+                    "rule_type": {
+                      "type": "string",
+                      "enum": [
+                        "sql",
+                        "python"
+                      ],
+                      "description": "How rules are evaluated"
+                    },
+                    "max_failures_allowed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Violating rows tolerated"
+                    },
+                    "max_rows": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Python rules: most rows collected to the driver (default 5,000,000)"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'business_rules' check"
+            },
+            "dataset_completeness": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "column": {
+                      "type": "string",
+                      "description": "Column in this dataset"
+                    },
+                    "reference_dataset": {
+                      "type": "string",
+                      "description": "The dataset to compare with"
+                    },
+                    "reference_column": {
+                      "type": "string",
+                      "description": "Column in the reference dataset"
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "a->b",
+                        "b->a",
+                        "bidirectional"
+                      ],
+                      "description": "Which side must cover"
+                    },
+                    "distinct_limit": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Cap on distinct values compared"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'dataset_completeness' check"
+            },
+            "prediction_rate": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "column": {
+                      "type": "string",
+                      "description": "The prediction or score column"
+                    },
+                    "threshold": {
+                      "type": "number",
+                      "description": "Score at or above which a row is flagged"
+                    },
+                    "min": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Smallest share of flagged rows allowed"
+                    },
+                    "max": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Largest share of flagged rows allowed"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'prediction_rate' check"
+            },
+            "prediction_contract": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "column": {
+                      "type": "string",
+                      "description": "The prediction or score column"
+                    },
+                    "min": {
+                      "type": "number",
+                      "description": "Lowest value the model can produce"
+                    },
+                    "max": {
+                      "type": "number",
+                      "description": "Highest value the model can produce"
+                    },
+                    "allow_null": {
+                      "type": "boolean",
+                      "description": "Accept rows without a prediction"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'prediction_contract' check"
+            },
+            "prediction_drift": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "false switches the check off"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "description": "Overrides the check's own severity"
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Check implementation, when it differs from the name"
+                    },
+                    "column": {
+                      "type": "string",
+                      "description": "The score column"
+                    },
+                    "reference": {
+                      "type": "string",
+                      "description": "Catalog dataset with reference scores"
+                    },
+                    "reference_column": {
+                      "type": "string",
+                      "description": "Its score column (default: column)"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": [
+                        "psi",
+                        "ks"
+                      ],
+                      "description": "Statistic (default psi)"
+                    },
+                    "threshold": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "description": "Largest allowed statistic (default 0.2 for psi, 0.1 for ks)"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "The 'prediction_drift' check"
+            }
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "gate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GateSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "fail_fast": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fail Fast"
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Profile"
+        },
+        "dataset_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name its quality reports are stored under (default: the node's name). The checks run on what the node returns, which every output receives.",
+          "title": "Dataset Name"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Quality report output",
+          "title": "Output"
+        },
+        "empty_dataset": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'empty_dataset' check"
+        },
+        "null_rate": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Columns to check (default: all)"
+                },
+                "threshold": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Largest allowed share of nulls per column (default 0.05)"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'null_rate' check"
+        },
+        "schema": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "expected_columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Columns the dataset must have"
+                },
+                "expected_schema": {
+                  "type": "object",
+                  "description": "{column: type}; the columns it must have, with their types"
+                },
+                "strict": {
+                  "type": "boolean",
+                  "description": "Fail on columns that are not expected"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'schema' check"
+        },
+        "row_count": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "min": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Fewest rows allowed"
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Most rows allowed"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'row_count' check"
+        },
+        "duplicates": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Columns that identify a row"
+                },
+                "max_duplicate_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Largest allowed share of duplicate rows (default 0)"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'duplicates' check"
+        },
+        "accepted_values": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "column": {
+                  "type": "string",
+                  "description": "The column to check"
+                },
+                "values": {
+                  "type": "array",
+                  "description": "The values allowed"
+                },
+                "max_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Largest allowed share of rows with another value (default 0)"
+                },
+                "ignore_nulls": {
+                  "type": "boolean",
+                  "description": "Nulls are not violations (default true)"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'accepted_values' check"
+        },
+        "range": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "column": {
+                  "type": "string",
+                  "description": "The column to check"
+                },
+                "min": {
+                  "type": [
+                    "number",
+                    "string"
+                  ],
+                  "description": "Smallest allowed value"
+                },
+                "max": {
+                  "type": [
+                    "number",
+                    "string"
+                  ],
+                  "description": "Largest allowed value"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'range' check"
+        },
+        "referential_integrity": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "column": {
+                  "type": "string",
+                  "description": "Column in this dataset"
+                },
+                "reference_dataset": {
+                  "type": "string",
+                  "description": "Dataset it must exist in"
+                },
+                "reference_column": {
+                  "type": "string",
+                  "description": "Column in the reference dataset"
+                },
+                "allow_null": {
+                  "type": "boolean",
+                  "description": "Nulls are not violations"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'referential_integrity' check"
+        },
+        "cross_table_referential": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "column": {
+                  "type": "string",
+                  "description": "Column in this dataset"
+                },
+                "reference_dataset": {
+                  "type": "string",
+                  "description": "Dataset it must exist in"
+                },
+                "reference_column": {
+                  "type": "string",
+                  "description": "Column in the reference dataset"
+                },
+                "allow_null": {
+                  "type": "boolean",
+                  "description": "Nulls are not violations"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'cross_table_referential' check"
+        },
+        "schema_drift": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "baseline_schema": {
+                  "type": "object",
+                  "description": "{column: type} to compare against"
+                },
+                "detect_missing_cols": {
+                  "type": "boolean",
+                  "description": "Fail when a baseline column is gone"
+                },
+                "detect_new_cols": {
+                  "type": "boolean",
+                  "description": "Fail when a column is new"
+                },
+                "allow_type_changes": {
+                  "type": "boolean",
+                  "description": "Tolerate a changed column type"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'schema_drift' check"
+        },
+        "anomaly_detection": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Numeric columns to compare with their history"
+                },
+                "z_score_threshold": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Standard deviations of the recent runs' metric that make an anomaly (default 3)"
+                },
+                "metrics": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "mean",
+                      "null_rate"
+                    ]
+                  },
+                  "description": "What to compare per column (default [mean])"
+                },
+                "window": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "description": "Recent passing runs compared (default 30)"
+                },
+                "min_history": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "description": "Passing runs before the series is used; until then the baseline (default 5)"
+                },
+                "max_relative_change": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Until then: largest change of the mean against the baseline (default 0.3)"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'anomaly_detection' check"
+        },
+        "incremental_volume": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "min_threshold_ratio": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Smallest share of the recent median to accept"
+                },
+                "min_historical_samples": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Runs needed first"
+                },
+                "window": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Recent passing runs compared (default 30)"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'incremental_volume' check"
+        },
+        "freshness": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "column": {
+                  "type": "string",
+                  "description": "Timestamp column"
+                },
+                "max_age_hours": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Oldest allowed data"
+                },
+                "max_age_business_days": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "In business days"
+                },
+                "holidays": {
+                  "type": "array",
+                  "description": "Dates that are not business days"
+                },
+                "weekends_included": {
+                  "type": "boolean",
+                  "description": "Count weekends as business days"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'freshness' check"
+        },
+        "drift_detection": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Columns to compare with the baseline"
+                },
+                "jensen_shannon_threshold": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Text columns: largest allowed divergence (default 0.1)"
+                },
+                "psi_threshold": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Number columns: largest allowed PSI over the baseline's deciles (default 0.2)"
+                },
+                "use_scipy": {
+                  "type": "boolean",
+                  "description": "Use SciPy for the divergence"
+                },
+                "min_categories": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Fewest categories to compare (default 2)"
+                },
+                "topk_categories": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Categories kept per column"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'drift_detection' check"
+        },
+        "statistical": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "test_type": {
+                  "type": "string",
+                  "enum": [
+                    "shapiro",
+                    "ks",
+                    "chi_square"
+                  ],
+                  "description": "The test to run (default shapiro)"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Columns to test"
+                },
+                "alpha": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1,
+                  "description": "Significance level"
+                },
+                "min_samples": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Fewest rows to run the test"
+                },
+                "max_rows": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Sample size cap"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'statistical' check"
+        },
+        "business_rules": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "rules": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "One expression per rule"
+                },
+                "rule_type": {
+                  "type": "string",
+                  "enum": [
+                    "sql",
+                    "python"
+                  ],
+                  "description": "How rules are evaluated"
+                },
+                "max_failures_allowed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Violating rows tolerated"
+                },
+                "max_rows": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Python rules: most rows collected to the driver (default 5,000,000)"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'business_rules' check"
+        },
+        "dataset_completeness": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "column": {
+                  "type": "string",
+                  "description": "Column in this dataset"
+                },
+                "reference_dataset": {
+                  "type": "string",
+                  "description": "The dataset to compare with"
+                },
+                "reference_column": {
+                  "type": "string",
+                  "description": "Column in the reference dataset"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "a->b",
+                    "b->a",
+                    "bidirectional"
+                  ],
+                  "description": "Which side must cover"
+                },
+                "distinct_limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Cap on distinct values compared"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'dataset_completeness' check"
+        },
+        "prediction_rate": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "column": {
+                  "type": "string",
+                  "description": "The prediction or score column"
+                },
+                "threshold": {
+                  "type": "number",
+                  "description": "Score at or above which a row is flagged"
+                },
+                "min": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Smallest share of flagged rows allowed"
+                },
+                "max": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Largest share of flagged rows allowed"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'prediction_rate' check"
+        },
+        "prediction_contract": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "column": {
+                  "type": "string",
+                  "description": "The prediction or score column"
+                },
+                "min": {
+                  "type": "number",
+                  "description": "Lowest value the model can produce"
+                },
+                "max": {
+                  "type": "number",
+                  "description": "Highest value the model can produce"
+                },
+                "allow_null": {
+                  "type": "boolean",
+                  "description": "Accept rows without a prediction"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'prediction_contract' check"
+        },
+        "prediction_drift": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "false switches the check off"
+                },
+                "severity": {
+                  "type": "string",
+                  "description": "Overrides the check's own severity"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Check implementation, when it differs from the name"
+                },
+                "column": {
+                  "type": "string",
+                  "description": "The score column"
+                },
+                "reference": {
+                  "type": "string",
+                  "description": "Catalog dataset with reference scores"
+                },
+                "reference_column": {
+                  "type": "string",
+                  "description": "Its score column (default: column)"
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "psi",
+                    "ks"
+                  ],
+                  "description": "Statistic (default psi)"
+                },
+                "threshold": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Largest allowed statistic (default 0.2 for psi, 0.1 for ks)"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The 'prediction_drift' check"
+        }
+      },
+      "title": "ChecksBlock",
+      "type": "object"
+    },
+    "GateSpec": {
+      "additionalProperties": false,
+      "description": "A quality gate: when failing checks stop the pipeline.",
+      "properties": {
+        "max_errors": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Errors"
+        },
+        "max_warnings": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Warnings"
+        },
+        "min_pass_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Pass Rate"
+        },
+        "required_checks": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required Checks"
+        },
+        "score_threshold": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score Threshold"
+        },
+        "score_weights": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score Weights"
+        },
+        "on_fail": {
+          "anyOf": [
+            {
+              "enum": [
+                "skip_downstream",
+                "stop_all",
+                "warn_only"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What a blocking gate does",
+          "title": "On Fail"
+        },
+        "enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enabled"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output"
+        }
+      },
+      "title": "GateSpec",
+      "type": "object"
+    },
+    "Incremental": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        }
+      },
+      "required": [
+        "column"
+      ],
+      "title": "Incremental",
+      "type": "object"
+    },
+    "IngestNode": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "outputs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Outputs",
+          "type": "array"
+        },
+        "after": {
+          "description": "Nodes to run first when no dataset connects them (data edges are inferred)",
+          "items": {
+            "type": "string"
+          },
+          "title": "After",
+          "type": "array"
+        },
+        "retry": {
+          "default": 0,
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Retry",
+          "type": "integer"
+        },
+        "timeout_seconds": {
+          "anyOf": [
+            {
+              "maximum": 86400,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout Seconds"
+        },
+        "quality": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChecksBlock"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Checks on this node's outputs, and their gate"
+        },
+        "on_missing_input": {
+          "anyOf": [
+            {
+              "enum": [
+                "skip",
+                "fail"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "On Missing Input"
+        },
+        "fail_fast": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fail Fast"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "description": "Free-form; owner, tags, sla, pii, criticality and docs are recognised",
+          "title": "Metadata",
+          "type": "object"
+        },
+        "kind": {
+          "const": "ingest",
+          "title": "Kind",
+          "type": "string"
+        },
+        "ingest": {
+          "$ref": "#/$defs/IngestSpec"
+        }
+      },
+      "required": [
+        "kind",
+        "ingest"
+      ],
+      "title": "IngestNode",
+      "type": "object"
+    },
+    "IngestSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Name of the connection, as declared in the sources file",
+          "title": "Source"
+        },
+        "sources": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path of the sources file for this node (default: settings.ingestion.sources_path)",
+          "title": "Sources"
+        },
+        "table": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Table"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "columns": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Columns"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Where"
+        },
+        "incremental": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Incremental"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "{column: \u2026}: read only the run's --start-date/--end-date window of that column (the source filters it, so a daily run costs a day). Without dates the run reads everything."
+        },
+        "options": {
+          "additionalProperties": true,
+          "title": "Options",
+          "type": "object"
+        }
+      },
+      "title": "IngestSpec",
+      "type": "object"
+    },
+    "ModelRef": {
+      "additionalProperties": false,
+      "description": "The model a ``serving`` (or ``evaluation``) node scores with.\n\nResolved once per run: ``stage: production`` names whichever version is in\nproduction when the run starts, and that version \u2014 not the stage \u2014 is what the\nrun uses and the certificate records.",
+      "properties": {
+        "source": {
+          "default": "ducta",
+          "description": "ducta (Ducta's model registry) | mlflow",
+          "enum": [
+            "ducta",
+            "mlflow"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Registered model name (source: ducta)",
+          "title": "Name"
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "staging | production | archived (source: ducta)",
+          "title": "Stage"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Exact version (source: ducta)",
+          "title": "Version"
+        },
+        "uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "models:/<name>@<alias> or models:/<name>/<version> (source: mlflow)",
+          "title": "Uri"
+        },
+        "trust_artifact": {
+          "default": false,
+          "description": "Allow loading a pickle/joblib artifact. Loading one executes it, so only set this for models your own pipelines registered.",
+          "title": "Trust Artifact",
+          "type": "boolean"
+        },
+        "features": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Columns passed to the model. Default: the model's registered input schema (source: ducta) or every input column (source: mlflow).",
+          "title": "Features"
+        },
+        "output_col": {
+          "default": "prediction",
+          "description": "Column the prediction goes to",
+          "title": "Output Col",
+          "type": "string"
+        },
+        "output_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "double",
+                "long",
+                "string",
+                "boolean"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Spark type of output_col. Default: inferred from one row in batch; double on a stream, which cannot be sampled.",
+          "title": "Output Type"
+        },
+        "method": {
+          "default": "predict",
+          "description": "Model method the built-in scorer calls. predict_proba keeps the positive-class probability of a binary classifier.",
+          "enum": [
+            "predict",
+            "predict_proba",
+            "decision_function",
+            "score_samples"
+          ],
+          "title": "Method",
+          "type": "string"
+        }
+      },
+      "title": "ModelRef",
+      "type": "object"
+    },
+    "PipelineDefaults": {
+      "additionalProperties": false,
+      "description": "Values every node of one pipeline gets unless it sets its own.",
+      "properties": {
+        "node": {
+          "additionalProperties": true,
+          "description": "retry, timeout_seconds, on_missing_input, fail_fast, metadata; and quality, which only applies to nodes that declare a quality block",
+          "title": "Node",
+          "type": "object"
+        },
+        "stream": {
+          "additionalProperties": true,
+          "description": "Defaults for each stream node's `stream:` block (e.g. streaming: {trigger: 10s})",
+          "title": "Stream",
+          "type": "object"
+        }
+      },
+      "title": "PipelineDefaults",
+      "type": "object"
+    },
+    "RetrainSpec": {
+      "additionalProperties": false,
+      "description": "``retrain:`` on a scoring pipeline: which pipeline Ducta runs when its checks fail.\n\nAfter a successful run whose quality results include a failed check named in\n``when`` (``prediction_drift`` by default), Ducta runs ``run`` in the same\nenvironment. The new model reaches production only through\n``settings.mlops.promotion_policy``.",
+      "properties": {
+        "run": {
+          "description": "The training pipeline to run",
+          "minLength": 1,
+          "title": "Run",
+          "type": "string"
+        },
+        "when": {
+          "description": "Names of the checks whose failure triggers it",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "When",
+          "type": "array"
+        },
+        "cooldown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Not again until this long after the last successful run of `run`, or the last retrain whatever its outcome (6h, 1d)",
+          "title": "Cooldown"
+        }
+      },
+      "required": [
+        "run"
+      ],
+      "title": "RetrainSpec",
+      "type": "object"
+    },
+    "StreamInput": {
+      "additionalProperties": false,
+      "description": "A stream's source: ``kafka``, ``file_stream``, ``delta_stream``, ...",
+      "properties": {
+        "format": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Format"
+        },
+        "options": {
+          "additionalProperties": true,
+          "title": "Options",
+          "type": "object"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "file_format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "file_stream: the files' format (json, parquet, ...)",
+          "title": "File Format"
+        },
+        "schema": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "file_stream: DDL schema; a stream cannot infer it",
+          "title": "Schema"
+        },
+        "parse_json": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parse Json"
+        },
+        "json_schema": {
+          "anyOf": [
+            {},
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Json Schema"
+        },
+        "on_malformed": {
+          "anyOf": [
+            {
+              "enum": [
+                "quarantine",
+                "fail",
+                "keep"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "kafka with parse_json: a message that does not match json_schema goes to the node's quarantine (default), stops the query (fail), or is written with NULLs (keep)",
+          "title": "On Malformed"
+        },
+        "auto_enable_cdf": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Auto Enable Cdf"
+        }
+      },
+      "title": "StreamInput",
+      "type": "object"
+    },
+    "StreamMergeSpec": {
+      "additionalProperties": false,
+      "description": "``merge:`` of a stream sink: the catalog's block (``dedupe_order_by`` included).",
+      "properties": {
+        "keys": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Keys",
+          "type": "array"
+        },
+        "when_matched": {
+          "anyOf": [
+            {
+              "enum": [
+                "update_all",
+                "ignore"
+              ],
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            }
+          ],
+          "default": "update_all",
+          "title": "When Matched"
+        },
+        "when_not_matched": {
+          "default": "insert_all",
+          "enum": [
+            "insert_all",
+            "ignore"
+          ],
+          "title": "When Not Matched",
+          "type": "string"
+        },
+        "delete_when": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delete When"
+        },
+        "schema_evolution": {
+          "default": false,
+          "title": "Schema Evolution",
+          "type": "boolean"
+        },
+        "dedupe_order_by": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Keep only the row with the highest value of this column per key before merging (default: an input with a repeated key fails)",
+          "title": "Dedupe Order By"
+        }
+      },
+      "required": [
+        "keys"
+      ],
+      "title": "StreamMergeSpec",
+      "type": "object"
+    },
+    "StreamNode": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "outputs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Outputs",
+          "type": "array"
+        },
+        "after": {
+          "description": "Nodes to run first when no dataset connects them (data edges are inferred)",
+          "items": {
+            "type": "string"
+          },
+          "title": "After",
+          "type": "array"
+        },
+        "retry": {
+          "default": 0,
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Retry",
+          "type": "integer"
+        },
+        "timeout_seconds": {
+          "anyOf": [
+            {
+              "maximum": 86400,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout Seconds"
+        },
+        "quality": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChecksBlock"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Checks on this node's outputs, and their gate"
+        },
+        "on_missing_input": {
+          "anyOf": [
+            {
+              "enum": [
+                "skip",
+                "fail"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "On Missing Input"
+        },
+        "fail_fast": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fail Fast"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "description": "Free-form; owner, tags, sla, pii, criticality and docs are recognised",
+          "title": "Metadata",
+          "type": "object"
+        },
+        "kind": {
+          "const": "stream",
+          "title": "Kind",
+          "type": "string"
+        },
+        "stream": {
+          "$ref": "#/$defs/StreamSpec"
+        }
+      },
+      "required": [
+        "kind",
+        "stream"
+      ],
+      "title": "StreamNode",
+      "type": "object"
+    },
+    "StreamOutput": {
+      "additionalProperties": false,
+      "description": "A stream's sink: ``delta``, ``parquet``, ``kafka``, ...",
+      "properties": {
+        "format": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Format"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "options": {
+          "additionalProperties": true,
+          "title": "Options",
+          "type": "object"
+        },
+        "partitionBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Partitionby"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "append",
+                "merge"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "append (default) | merge: upsert each batch by merge.keys",
+          "title": "Mode"
+        },
+        "merge": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StreamMergeSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "StreamOutput",
+      "type": "object"
+    },
+    "StreamQuarantine": {
+      "additionalProperties": false,
+      "description": "Rows of each batch that must not reach the sink, set aside with the reason.",
+      "properties": {
+        "reject_when": {
+          "description": "SQL predicate over one row, e.g. 'amount < 0'",
+          "minLength": 1,
+          "title": "Reject When",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where the rows go, in the sink's format (default: <output_path>/<environment>/quarantine/<pipeline>/<node>)",
+          "title": "Path"
+        }
+      },
+      "required": [
+        "reject_when"
+      ],
+      "title": "StreamQuarantine",
+      "type": "object"
+    },
+    "StreamSpec": {
+      "additionalProperties": false,
+      "description": "Structured Streaming node: where it reads, what it applies, where it writes.",
+      "properties": {
+        "transform": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/StreamTransform"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A registered transform: its name, or {key, module, params}",
+          "title": "Transform"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A registered model to score each micro-batch with: handed to the transform as ml_context, or applied by the built-in scorer when there is none. Resolved when the query starts; a restart resolves it again."
+        },
+        "lookups": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The static side of a stream-static join: {parameter: catalog dataset}. Each reaches the transform as params[parameter] = {dataset, format, path, options} (read it with ducta.stream.read_lookup), re-read on every micro-batch.",
+          "title": "Lookups",
+          "type": "object"
+        },
+        "input": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/StreamInput"
+            }
+          ],
+          "description": "A catalog dataset's name (Ducta connects it to the node writing it), or a source: {format, path, options, ...}",
+          "title": "Input"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/StreamOutput"
+            }
+          ],
+          "description": "A catalog dataset's name (nodes reading it are connected to this stream), or a sink: {format, path, options, ...}",
+          "title": "Output"
+        },
+        "quarantine": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StreamQuarantine"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Rows matching reject_when, and whole batches the node's quality gate blocks, go to a quarantine table instead of the sink"
+        },
+        "streaming": {
+          "$ref": "#/$defs/StreamingSpec"
+        }
+      },
+      "title": "StreamSpec",
+      "type": "object"
+    },
+    "StreamTransform": {
+      "additionalProperties": false,
+      "description": "A registered streaming transform: ``fn(df)`` or ``fn(df, params)``.",
+      "properties": {
+        "key": {
+          "description": "The name it was registered under",
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "module": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Imported (and its register_transforms() called) before the lookup",
+          "title": "Module"
+        },
+        "params": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Params"
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "title": "StreamTransform",
+      "type": "object"
+    },
+    "StreamingSpec": {
+      "additionalProperties": false,
+      "description": "How a stream node runs. Every key is optional: the engine fills in the rest.\n\nDefaults: ``checkpoint_location`` under the output path, ``query_name`` from the\npipeline and node name, ``output_mode: append``, ``trigger: 10 seconds``.",
+      "properties": {
+        "checkpoint_location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One per node: nodes sharing one corrupt each other's offsets",
+          "title": "Checkpoint Location"
+        },
+        "trigger": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "'10s' | '5 minutes' | 'available_now' | 'once' | 'adaptive' | {type, interval}",
+          "title": "Trigger"
+        },
+        "output_mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "append",
+                "update",
+                "complete"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Mode"
+        },
+        "query_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query Name"
+        },
+        "watermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Watermark"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Event-time watermark on the input"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Options"
+        },
+        "shuffle_partitions": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shuffle Partitions"
+        }
+      },
+      "title": "StreamingSpec",
+      "type": "object"
+    },
+    "TransformNode": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "outputs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Outputs",
+          "type": "array"
+        },
+        "after": {
+          "description": "Nodes to run first when no dataset connects them (data edges are inferred)",
+          "items": {
+            "type": "string"
+          },
+          "title": "After",
+          "type": "array"
+        },
+        "retry": {
+          "default": 0,
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Retry",
+          "type": "integer"
+        },
+        "timeout_seconds": {
+          "anyOf": [
+            {
+              "maximum": 86400,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout Seconds"
+        },
+        "quality": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChecksBlock"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Checks on this node's outputs, and their gate"
+        },
+        "on_missing_input": {
+          "anyOf": [
+            {
+              "enum": [
+                "skip",
+                "fail"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "On Missing Input"
+        },
+        "fail_fast": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fail Fast"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "description": "Free-form; owner, tags, sla, pii, criticality and docs are recognised",
+          "title": "Metadata",
+          "type": "object"
+        },
+        "kind": {
+          "const": "transform",
+          "default": "transform",
+          "title": "Kind",
+          "type": "string"
+        },
+        "run": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "'package.module:function'. A serving node may omit it to use the built-in scorer (ducta.mlrun.serving:predict). A node with 'steps' has no 'run'.",
+          "title": "Run"
+        },
+        "steps": {
+          "anyOf": [
+            {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Declarative steps instead of a Python function: each one operation (select, drop, rename, cast, filter, derive, fill_nulls, join, lookup, aggregate, deduplicate, union, pivot, unpivot, window, split, merge, scd2) applied to the result of the one before; the first applies to the first input.",
+          "title": "Steps"
+        },
+        "inputs": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "{parameter: dataset} (preferred) or [dataset, ...] passed positionally",
+          "title": "Inputs"
+        },
+        "input_checks": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ChecksBlock"
+          },
+          "description": "Checks on one input, for this node only (a catalog dataset's 'quality' applies everywhere)",
+          "title": "Input Checks",
+          "type": "object"
+        },
+        "run_in_process": {
+          "default": false,
+          "title": "Run In Process",
+          "type": "boolean"
+        },
+        "execution_mode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Execution Mode"
+        },
+        "execution_mode_max_rows": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Execution Mode Max Rows"
+        },
+        "ml_stage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "feature_engineering | training | evaluation | serving. A training or evaluation node must apply the pipeline's split.",
+          "title": "Ml Stage"
+        },
+        "split": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "This node's train/test split; overrides the pipeline's. The node must apply it with ducta.mlrun.split_dataframe.",
+          "title": "Split"
+        },
+        "hyperparams": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hyperparams"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Version"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The registered model this node scores with (ml_stage: serving or evaluation); delivered as ml_context.model"
+        },
+        "metrics": {
+          "anyOf": [
+            {},
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Metrics"
+        }
+      },
+      "title": "TransformNode",
+      "type": "object"
+    },
+    "Watermark": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "delay": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. '30 seconds' (default 10 seconds)",
+          "title": "Delay"
+        }
+      },
+      "required": [
+        "column"
+      ],
+      "title": "Watermark",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "``pipelines/<name>.yaml``. The pipeline's name is the file's stem.",
+  "properties": {
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Description"
+    },
+    "extends": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "A pipeline template: a file under the project root (e.g. 'templates/ml_xgboost'). Its keys sit under this file's own; ${params.x} in it is filled from `params`.",
+      "title": "Extends"
+    },
+    "params": {
+      "additionalProperties": true,
+      "description": "Values for the template's ${params.x} placeholders",
+      "title": "Params",
+      "type": "object"
+    },
+    "defaults": {
+      "$ref": "#/$defs/PipelineDefaults",
+      "description": "Values every node of this pipeline gets unless it sets its own"
+    },
+    "type": {
+      "anyOf": [
+        {
+          "enum": [
+            "batch",
+            "ml",
+            "hybrid",
+            "streaming"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional: deduced from the nodes \u2014 only stream nodes: streaming; stream and other nodes: hybrid; a node with ml_stage or model: ml; otherwise batch. Declared, it must agree with the nodes.",
+      "title": "Type"
+    },
+    "requires_dates": {
+      "default": true,
+      "title": "Requires Dates",
+      "type": "boolean"
+    },
+    "depends_on": {
+      "description": "Pipelines to run before this one (chains)",
+      "items": {
+        "type": "string"
+      },
+      "title": "Depends On",
+      "type": "array"
+    },
+    "retrain": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RetrainSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Run a training pipeline when one of these checks fails (scoring pipelines)"
+    },
+    "reuse_if_materialized": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reuse If Materialized"
+    },
+    "spark_config": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Spark Config"
+    },
+    "split": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Train/test split for the pipeline's training and evaluation nodes (ml_stage: training | evaluation), which must apply it.",
+      "title": "Split"
+    },
+    "hyperparams": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Hyperparams"
+    },
+    "hyperparams_config": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Hyperparams Config"
+    },
+    "model_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model Version"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "description": "Free-form; owner, tags, sla, pii, criticality and docs are recognised",
+      "title": "Metadata",
+      "type": "object"
+    },
+    "nodes": {
+      "additionalProperties": {
+        "if": {
+          "type": "object",
+          "required": [
+            "use"
+          ]
+        },
+        "then": {
+          "type": "object",
+          "properties": {
+            "use": {
+              "type": "string",
+              "description": "A template in templates/nodes/"
+            },
+            "with": {
+              "type": "object",
+              "description": "The template's parameters"
+            }
+          }
+        },
+        "else": {
+          "discriminator": {
+            "mapping": {
+              "ingest": "#/$defs/IngestNode",
+              "stream": "#/$defs/StreamNode",
+              "transform": "#/$defs/TransformNode"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TransformNode"
+            },
+            {
+              "$ref": "#/$defs/IngestNode"
+            },
+            {
+              "$ref": "#/$defs/StreamNode"
+            }
+          ]
+        }
+      },
+      "title": "Nodes",
+      "type": "object"
+    }
+  },
+  "title": "PipelineFile",
+  "type": "object"
+}

@@ -1,0 +1,187 @@
+{
+  "$defs": {
+    "Governance": {
+      "additionalProperties": false,
+      "description": "Who may do what where, and what the project expects of itself.",
+      "properties": {
+        "protected_environments": {
+          "description": "Environments the platform protects (who may run there is its decision); Ducta refuses unsafe actions there",
+          "items": {
+            "type": "string"
+          },
+          "title": "Protected Environments",
+          "type": "array"
+        },
+        "warnings": {
+          "$ref": "#/$defs/GovernanceWarnings"
+        }
+      },
+      "title": "Governance",
+      "type": "object"
+    },
+    "GovernanceWarnings": {
+      "additionalProperties": false,
+      "properties": {
+        "missing_owner": {
+          "default": true,
+          "description": "Report pipelines, and datasets that leave their pipeline (read by another one, or by none in the project), without metadata.owner",
+          "title": "Missing Owner",
+          "type": "boolean"
+        },
+        "missing_contract": {
+          "default": true,
+          "description": "Report output datasets read by another pipeline with no quality block",
+          "title": "Missing Contract",
+          "type": "boolean"
+        },
+        "pii": {
+          "default": true,
+          "description": "Report metadata.pii columns a dataset does not state, and datasets built from personal data that list no metadata.pii of their own (`pii: []` says none)",
+          "title": "Pii",
+          "type": "boolean"
+        }
+      },
+      "title": "GovernanceWarnings",
+      "type": "object"
+    },
+    "Paths": {
+      "additionalProperties": false,
+      "properties": {
+        "input": {
+          "description": "Base directory/URI for input data",
+          "minLength": 1,
+          "title": "Input",
+          "type": "string"
+        },
+        "output": {
+          "description": "Base directory/URI for output data",
+          "minLength": 1,
+          "title": "Output",
+          "type": "string"
+        }
+      },
+      "required": [
+        "input",
+        "output"
+      ],
+      "title": "Paths",
+      "type": "object"
+    },
+    "ProjectDefaults": {
+      "additionalProperties": false,
+      "description": "Project-wide defaults. Precedence: project < pipeline < node < environment.",
+      "properties": {
+        "node": {
+          "additionalProperties": true,
+          "description": "retry, timeout_seconds, on_missing_input, fail_fast, metadata; and quality, which only applies to nodes that declare a quality block",
+          "title": "Node",
+          "type": "object"
+        },
+        "stream": {
+          "additionalProperties": true,
+          "description": "Defaults for each stream node's `stream:` block (e.g. streaming: {trigger: 10s})",
+          "title": "Stream",
+          "type": "object"
+        },
+        "catalog": {
+          "additionalProperties": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "description": "{glob: dataset keys}: applied to every dataset whose name matches, in order, under the dataset's own keys. '*' matches all, 'bronze.*' a layer.",
+          "title": "Catalog",
+          "type": "object"
+        }
+      },
+      "title": "ProjectDefaults",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "``ducta.yaml``.",
+  "properties": {
+    "version": {
+      "const": 2,
+      "description": "Configuration format version",
+      "title": "Version",
+      "type": "integer"
+    },
+    "project": {
+      "description": "Project name",
+      "minLength": 1,
+      "title": "Project",
+      "type": "string"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Description"
+    },
+    "paths": {
+      "$ref": "#/$defs/Paths"
+    },
+    "settings": {
+      "additionalProperties": true,
+      "description": "Engine settings: every global_config key except input_path/output_path (see `ducta config schema`). Validated against GlobalConfigSchema.",
+      "title": "Settings",
+      "type": "object"
+    },
+    "defaults": {
+      "$ref": "#/$defs/ProjectDefaults",
+      "description": "Values datasets and nodes get unless they set their own"
+    },
+    "environments": {
+      "additionalProperties": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "description": "Per-environment overrides, deep-merged over the whole project (settings, paths, catalog, pipelines). Dotted keys address one value: 'pipelines.etl.nodes.load.quality.gate.max_errors: 0'. Lists replace.",
+      "title": "Environments",
+      "type": "object"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "description": "Free-form project metadata; not read by Ducta",
+      "title": "Metadata",
+      "type": "object"
+    },
+    "governance": {
+      "$ref": "#/$defs/Governance"
+    },
+    "alerts": {
+      "description": "Alert rules, read by the platform (ducta-server); the engine ignores them",
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Alerts",
+      "type": "array"
+    },
+    "sentinel": {
+      "additionalProperties": true,
+      "description": "Ducta Sentinel's policy, read by the platform (ducta-server); the engine ignores it",
+      "title": "Sentinel",
+      "type": "object"
+    },
+    "ai": {
+      "additionalProperties": true,
+      "description": "The AI features' policy, read by the platform (ducta-server); the engine ignores it",
+      "title": "Ai",
+      "type": "object"
+    }
+  },
+  "required": [
+    "version",
+    "project",
+    "paths"
+  ],
+  "title": "ProjectFile",
+  "type": "object"
+}

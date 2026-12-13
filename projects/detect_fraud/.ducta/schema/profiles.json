@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "description": "quality/profiles.yaml: reusable named sets of checks",
+  "additionalProperties": {
+    "additionalProperties": true,
+    "description": "Schema for a named quality profile entry.",
+    "properties": {
+      "checks": {
+        "additionalProperties": true,
+        "description": "Default check configurations for this profile",
+        "title": "Checks",
+        "type": "object"
+      }
+    },
+    "title": "QualityProfileSchema",
+    "type": "object"
+  }
+}

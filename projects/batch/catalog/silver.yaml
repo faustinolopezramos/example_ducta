@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../.ducta/schema/catalog.json
+#
+# Typed, cleaned, deduplicated. The quality gates that decide whether Silver is
+# trustworthy are on the nodes that write these (pipelines/silver.clean.yaml).
+silver.education.student_cleaned:
+  description: Students with typed columns, normalised yes/no flags and no impossible values
+
+silver.education.education_cost_cleaned:
+  description: Study costs as numbers, level names standardised, impossible values dropped

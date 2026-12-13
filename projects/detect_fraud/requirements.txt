@@ -1,0 +1,10 @@
+# Todo lo que necesita detect_fraud: pip install -r requirements.txt
+#
+# Ducta 0.4.0 o posterior (instala PySpark: 4.2 en un entorno nuevo). Python 3.11-3.15;
+# Java 17 o 21.
+ducta[all]>=0.4.0
+
+# No es dependencia de Ducta: src/ml.py la importa. En macOS necesita además la librería
+# OpenMP, que pip no instala: `brew install libomp`, o en un entorno conda
+# `conda install -c conda-forge llvm-openmp`. `ducta check -e dev` avisa si falta.
+xgboost>=2.0

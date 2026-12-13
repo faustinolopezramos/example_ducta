@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../.ducta/schema/catalog.json
+#
+# Recomputed and overwritten on every run, unlike the streaming Gold table,
+# which only ever appends closed windows.
+gold.sales.daily_reconciled:
+  description: Daily revenue and orders per segment and category, exact
+  format: delta
+  write: {mode: overwrite}

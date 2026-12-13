@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: ML — early academic-risk warning (At_Risk) with XGBoost
+type: ml
+requires_dates: false
+depends_on: [golden.transformation]
+# Applied by the training node through ducta.mlrun.split_dataframe (src/ml.py).
+split: {method: stratified, test_size: 0.2, stratify_col: At_Risk, seed: 42}
+hyperparams_config: student_risk                 # its grid in hyperparams.yaml
+metadata: {tags: [ml, classification, xgboost, risk]}
+
+nodes:
+  uc.risk_features:
+    description: Leakage-free features for early academic-risk warning
+    run: src.ml:prepare_risk_features
+    inputs: {student_summary: golden.education.student_summary}
+    outputs: [uc.ml.risk_features]
+
+  uc.student_risk:
+    description: XGBoost classifier predicting the At_Risk flag
+    run: src.ml:train_risk_model
+    ml_stage: training
+    inputs: {risk_features: uc.ml.risk_features}
+    outputs: [uc.student_risk.result]
+    quality:
+      fail_fast: false
+      checks:
+        empty_dataset: true
+        null_rate: {columns: [At_Risk], threshold: 0.0}
+      gate:
+        min_pass_rate: 0.95
+        score_threshold: 0.8
+        required_checks: [empty_dataset, null_rate]
+        on_fail: skip_downstream

@@ -1,0 +1,7 @@
+# Everything the streaming demo needs to run: pip install -r requirements.txt
+# (Docker + Redpanda feed it events; they are not Python dependencies).
+#
+# Ducta 0.4.0 or later: a local session gets the Kafka and Delta connectors built for
+# the installed PySpark (4.2 on a fresh environment, 3.5 works too).
+# Python 3.11-3.15; Java 17 or 21.
+ducta[all]>=0.4.0

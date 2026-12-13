@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: ML — high-cost destination classification with XGBoost
+type: ml
+requires_dates: false
+depends_on: [golden.transformation]
+# Applied by the training node through ducta.mlrun.split_dataframe (src/ml.py).
+split: {method: stratified, test_size: 0.2, stratify_col: High_Cost_Country, seed: 42}
+hyperparams_config: country_classifier                 # its grid in hyperparams.yaml
+metadata: {tags: [ml, classification, xgboost, cost]}
+
+nodes:
+  uc.country_features:
+    description: Leakage-free features for high-cost destination classification
+    run: src.ml:prepare_country_features
+    inputs: {education_cost_summary: golden.education.education_cost_summary}
+    outputs: [uc.ml.country_features]
+
+  uc.country_classifier:
+    description: XGBoost classifier predicting the High_Cost_Country flag
+    run: src.ml:train_country_model
+    ml_stage: training
+    inputs: {country_features: uc.ml.country_features}
+    outputs: [uc.country_classifier.result]
+    quality:
+      fail_fast: false
+      checks:
+        empty_dataset: true
+        null_rate: {columns: [High_Cost_Country], threshold: 0.0}
+      gate:
+        min_pass_rate: 0.95
+        score_threshold: 0.8
+        required_checks: [empty_dataset, null_rate]
+        on_fail: skip_downstream

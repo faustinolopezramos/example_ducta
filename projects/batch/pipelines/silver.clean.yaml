@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: Silver — clean and standardise the two source tables
+requires_dates: false
+depends_on: [bronze.ingestion]
+metadata: {tags: [silver, cleaning, quality], owner: "data-engineering"}
+
+nodes:
+  silver.clean_student:
+    description: Clean and standardise student records
+    run: src.silver:clean_student
+    inputs: {student: bronze.education.student}
+    outputs: [silver.education.student_cleaned]
+    quality:
+      checks:
+        row_count: {min: 350}
+        range: {column: G3, min: 0, max: 20}
+        null_rate: {columns: [G3, G1, G2, age], threshold: 0.0}
+        business_rules:
+          rule_type: sql
+          rules:
+            - "higher IN ('yes', 'no', 'unknown')"
+            - "internet IN ('yes', 'no', 'unknown')"
+            - "romantic IN ('yes', 'no', 'unknown')"
+      gate: {max_errors: 0}
+
+  silver.clean_education:
+    description: Clean and standardise study-cost records
+    run: src.silver:clean_education
+    inputs: {education_costs: bronze.education.education_costs}
+    outputs: [silver.education.education_cost_cleaned]
+    quality:
+      checks:
+        row_count: {min: 800}
+        null_rate: {columns: [Tuition, Rent, Duration], threshold: 0.0}
+        duplicates: {columns: [University, Program, Country, City, Level], max_duplicate_rate: 0.0}
+        business_rules:
+          rule_type: sql
+          rules: ["Level IN ('Undergraduate', 'Masters', 'Doctorate')"]
+      gate: {max_errors: 0}

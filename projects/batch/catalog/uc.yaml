@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../.ducta/schema/catalog.json
+#
+# ML: the feature sets each model reads, and what each training run writes.
+# The feature sets carry the empty-dataset contract (`defaults.catalog["uc.ml.*"]`);
+# the result tables and the run leaderboard are outputs only.
+uc.ml.performance_features:
+  description: Leakage-free features for the final-grade (G3) regression
+
+uc.ml.risk_features:
+  description: Leakage-free features for the academic-risk classifier
+
+uc.ml.country_features:
+  description: Features for the high-cost-destination classifier, plus Country (only to group rows when scoring unseen countries)
+
+uc.student_performance.result:
+  description: Training result of the G3 regressor
+
+uc.student_risk.result:
+  description: Training result of the At_Risk classifier
+
+uc.country_classifier.result:
+  description: Training result of the High_Cost_Country classifier
+
+uc.runs.leaderboard:
+  description: One row per trained model run - its hyperparameters, metrics, model version and certificate
+  # How it is kept is your choice, here: parquet | delta | csv | json (delta needs the
+  # `delta` extra). `ml.run_leaderboard` rebuilds the table from the tracked runs.
+  format: parquet

@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=.ducta/schema/hyperparams.json
+#
+# Search grids for GridSearchCV, one per ML pipeline (its hyperparams_config key).
+student_performance:
+  algorithm: grid
+  cv_folds: 5
+  objective:
+    # scikit-learn negates losses so that higher is always better: -0.5 beats -2.0.
+    # `minimize` would make `ducta start --search` keep the worst model.
+    metric: neg_mean_squared_error
+    type: maximize
+  search_space:
+    n_estimators: [100, 200, 300]
+    max_depth: [4, 6, 8]
+    learning_rate: [0.01, 0.05, 0.1]
+    subsample: [0.7, 0.8, 1.0]
+    colsample_bytree: [0.7, 0.8, 1.0]
+
+student_risk:
+  algorithm: grid
+  cv_folds: 5
+  objective:
+    metric: roc_auc
+    type: maximize
+  search_space:
+    n_estimators: [100, 200, 300]
+    max_depth: [3, 5, 7]
+    learning_rate: [0.01, 0.05, 0.1]
+    subsample: [0.7, 0.8, 1.0]
+    colsample_bytree: [0.7, 0.8, 1.0]
+    min_child_weight: [1, 3, 5]
+
+country_classifier:
+  algorithm: grid
+  cv_folds: 5
+  objective:
+    metric: roc_auc
+    type: maximize
+  search_space:
+    n_estimators: [50, 100, 200]
+    max_depth: [3, 4, 6]
+    learning_rate: [0.01, 0.1, 0.2]
+    subsample: [0.7, 0.8, 1.0]
+    colsample_bytree: [0.7, 0.8, 1.0]
+    reg_alpha: [0, 0.1, 1]
+    reg_lambda: [0.1, 1, 10]

@@ -1,0 +1,51 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Redpanda Connect — synthetic e-commerce event generator
+# Produces one JSON event every 2s to the topic `ecommerce-events`.
+# The schema matches what the Silver layer parses (clean_silver_events):
+#   event_id, user_id, product_id, amount, country, payment_method,
+#   event_type, event_time, source, device_type, session_id
+#
+# Variables (injected by docker-compose.yml):
+#   REDPANDA_BROKERS  → internal broker (redpanda:29092)
+#   REDPANDA_TOPIC    → ecommerce-events
+# ─────────────────────────────────────────────────────────────────────────────
+
+input:
+  generate:
+    interval: 2s
+    mapping: |
+      # Per-message seed: a nanosecond timestamp (different for every event). A
+      # different offset is added per field so each varies independently (random_int
+      # with the same seed returns the same number).
+      let seed = timestamp_unix_nano()
+
+      # ~40 users → several events per user in 5 minutes ⇒ drives user_tx_count_5m.
+      root.event_id      = uuid_v4()
+      root.user_id       = "user_" + random_int(seed: $seed + 1, min: 1, max: 40).string()
+      root.product_id    = "prod_" + random_int(seed: $seed + 2, min: 1, max: 200).string()
+
+      # Amount in [5.00, 500.00] with 2 decimals (DOUBLE in Silver).
+      root.amount        = random_int(seed: $seed + 3, min: 500, max: 50000).number() / 100
+
+      # Includes high-risk countries (MX, NG, RU) and ordinary ones.
+      root.country       = ["US","MX","NG","RU","BR","DE","IN","GB"].index(random_int(seed: $seed + 4, min: 0, max: 7))
+      root.payment_method = ["card","paypal","wire","crypto"].index(random_int(seed: $seed + 5, min: 0, max: 3))
+
+      # A mix of types; "refund" feeds Gold's is_refund flag.
+      root.event_type    = ["purchase","purchase","purchase","refund","view"].index(random_int(seed: $seed + 6, min: 0, max: 4))
+
+      # ISO-8601 / RFC3339 → Spark lo parsea como TIMESTAMP.
+      root.event_time    = now()
+
+      root.source        = "web"
+      root.device_type   = ["mobile","desktop","tablet"].index(random_int(seed: $seed + 7, min: 0, max: 2))
+      root.session_id    = uuid_v4()
+
+output:
+  kafka:
+    addresses: [ "${REDPANDA_BROKERS:redpanda:29092}" ]
+    topic: "${REDPANDA_TOPIC:ecommerce-events}"
+    client_id: ecommerce-generator
+    # Keying by user keeps each user's events in order within a partition.
+    key: ${! json("user_id") }
+    max_in_flight: 1

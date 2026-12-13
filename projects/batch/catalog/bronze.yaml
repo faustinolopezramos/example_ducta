@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../.ducta/schema/catalog.json
+#
+# The SQL Server tables as they arrived. Written by the declarative ingest nodes
+# in pipelines/bronze.ingestion.yaml (no Python). Format and the empty-dataset
+# contract come from `defaults.catalog["bronze.*"]` in ducta.yaml.
+bronze.education.student:
+  description: dbo.student — student records, one row per student
+
+bronze.education.education_costs:
+  description: dbo.education_costs — tuition, rent and fees per programme

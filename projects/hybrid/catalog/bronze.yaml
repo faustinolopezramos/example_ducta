@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../.ducta/schema/catalog.json
+#
+# Lambda: the dimensions, as they arrived (the static side of the stream-static
+# join). Delta, because the running stream re-reads them on every micro-batch: a
+# corrected dimension is picked up without restarting it. Format, overwrite mode
+# and the contract come from `defaults.catalog` in ducta.yaml.
+bronze.dimensions.customers:
+  description: Customers CSV landed as Delta, untransformed
+
+bronze.dimensions.products:
+  description: Products CSV landed as Delta, untransformed

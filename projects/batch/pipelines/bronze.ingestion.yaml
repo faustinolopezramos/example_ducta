@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: Bronze — SQL Server tables to raw Parquet, with no Python
+requires_dates: false
+metadata: {tags: [bronze, ingestion, sqlserver]}
+
+nodes:
+  bronze.ingest_education_costs:
+    description: Ingest dbo.education_costs into Bronze
+    kind: ingest
+    ingest: {source: ducta_connect, table: dbo.education_costs}
+    outputs: [bronze.education.education_costs]
+
+  bronze.ingest_student:
+    description: Ingest dbo.student into Bronze
+    kind: ingest
+    ingest: {source: ducta_connect, table: dbo.student}
+    outputs: [bronze.education.student]

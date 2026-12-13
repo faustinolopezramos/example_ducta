@@ -1,0 +1,3 @@
+{"order_id": "ord-0010", "customer_id": 36, "product_id": 12, "quantity": 2, "unit_price": 194.65, "order_time": "2026-08-01T10:10:00", "channel": "web", "payment_method": "paypal"}
+{"order_id": "ord-0011", "customer_id": 52, "product_id": 98, "quantity": 3, "unit_price": 302.14, "order_time": "2026-08-01T10:17:00", "channel": "store", "payment_method": "cash"}
+{"order_id": "ord-0012", "customer_id": 84, "product_id": 95, "quantity": 3, "unit_price": 142.3, "order_time": "2026-08-01T10:24:00", "channel": "store", "payment_method": "cash"}

@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: Gold — the metrics and targets the models consume
+requires_dates: false
+depends_on: [silver.clean]
+metadata: {tags: [golden, transformation, aggregation], owner: "education-team"}
+
+nodes:
+  golden.transformation_education:
+    description: Per-programme cost totals and the high-cost country flag
+    run: src.golden:transformation_education
+    inputs: {education_cost: silver.education.education_cost_cleaned}
+    outputs: [golden.education.education_cost_summary]
+    quality:
+      checks:
+        duplicates: {columns: [entity_id], max_duplicate_rate: 0.0}
+        range: {column: High_Cost_Country, min: 0, max: 1}
+        null_rate: {columns: [Total_Program_Cost, Duration_Months], threshold: 0.0}
+      gate: {max_errors: 0}
+
+  golden.transformation_student:
+    description: Per-student performance and academic-risk metrics
+    run: src.golden:transformation_student
+    inputs: {student_cleaned: silver.education.student_cleaned}
+    outputs: [golden.education.student_summary]
+    quality:
+      checks:
+        range: {column: At_Risk, min: 0, max: 1}
+        null_rate: {columns: [Performance_Score, Grade_Avg, At_Risk], threshold: 0.0}
+      gate: {max_errors: 0}
+
+  golden.universities:
+    description: Per-university programmes on offer and their average costs
+    run: src.golden:aggregate_universities
+    inputs: {education_cost: silver.education.education_cost_cleaned}
+    outputs: [golden.education.universities_summary]
+    quality:
+      checks:
+        duplicates: {columns: [university_id], max_duplicate_rate: 0.0}
+        range: {column: Programs, min: 1}
+        null_rate: {columns: [Avg_Annual_Tuition, Avg_Total_Program_Cost], threshold: 0.0}
+      gate: {max_errors: 0}

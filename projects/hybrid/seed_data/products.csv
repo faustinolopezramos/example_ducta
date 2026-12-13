@@ -1,0 +1,151 @@
+product_id,product_name,category,base_price
+1,Max Tablet,electronics,435.31
+2,Classic Pillow,home,181.51
+3,Max Backpack,fashion,87.95
+4,Pro Running Shoes,sports,32.19
+5,Max Perfume,beauty,79.14
+6,Ultra Building Blocks,toys,72.09
+7,Pro Tea Set,groceries,28.08
+8,Plus Atlas,books,17.86
+9,Lite Patio Chair,garden,335.63
+10,Max Tire Gauge,automotive,179.92
+11,Max Charger,electronics,466.48
+12,Pro Lamp,home,81.85
+13,Mini Watch,fashion,138.16
+14,Lite Tent,sports,151.92
+15,Ultra Perfume,beauty,52.01
+16,Pro Puzzle,toys,119.44
+17,Max Pasta Pack,groceries,21.12
+18,Ultra Atlas,books,16.37
+19,Lite Grill,garden,123.34
+20,Lite Floor Mat,automotive,202.35
+21,Ultra Charger,electronics,137.83
+22,Classic Blender,home,172.09
+23,Lite Backpack,fashion,172.48
+24,Max Tent,sports,261.95
+25,Eco Lipstick,beauty,7.1
+26,Lite Puzzle,toys,142.92
+27,Mini Pasta Pack,groceries,13.14
+28,Lite Cookbook,books,8.09
+29,Pro Plant Pot,garden,235.06
+30,Lite Floor Mat,automotive,134.62
+31,Lite Speaker,electronics,183.24
+32,Lite Cookware Set,home,219.14
+33,Ultra Jacket,fashion,100.61
+34,Mini Dumbbell Set,sports,248.13
+35,Plus Lipstick,beauty,66.41
+36,Mini Puzzle,toys,136.08
+37,Eco Olive Oil,groceries,41.34
+38,Mini Atlas,books,23.47
+39,Ultra Shovel,garden,180.99
+40,Lite Tire Gauge,automotive,181.18
+41,Lite Monitor,electronics,788.88
+42,Mini Blender,home,263.49
+43,Max Sunglasses,fashion,182.18
+44,Max Tent,sports,121.17
+45,Classic Shampoo,beauty,56.67
+46,Lite Plush Toy,toys,125.5
+47,Plus Coffee Beans,groceries,49.37
+48,Pro Notebook Set,books,21.6
+49,Eco Patio Chair,garden,90.16
+50,Eco Dash Cam,automotive,55.6
+51,Max Charger,electronics,759.28
+52,Lite Pillow,home,49.9
+53,Mini Backpack,fashion,178.58
+54,Mini Dumbbell Set,sports,184.95
+55,Max Moisturizer,beauty,7.19
+56,Lite Board Game,toys,84.58
+57,Ultra Tea Set,groceries,8.45
+58,Plus Notebook Set,books,17.05
+59,Plus Plant Pot,garden,152.74
+60,Mini Floor Mat,automotive,21.32
+61,Pro Tablet,electronics,577.96
+62,Plus Cookware Set,home,218.38
+63,Ultra Backpack,fashion,15.37
+64,Plus Bicycle Helmet,sports,232.56
+65,Max Shampoo,beauty,65.2
+66,Max Puzzle,toys,143.24
+67,Pro Tea Set,groceries,24.65
+68,Pro Comic Bundle,books,30.43
+69,Classic Shovel,garden,264.09
+70,Max Seat Cover,automotive,81.1
+71,Eco Headphones,electronics,141.73
+72,Eco Pillow,home,245.92
+73,Mini Sneakers,fashion,245.49
+74,Lite Running Shoes,sports,326.48
+75,Mini Moisturizer,beauty,9.25
+76,Pro Board Game,toys,119.71
+77,Eco Coffee Beans,groceries,56.14
+78,Ultra Atlas,books,44.56
+79,Mini Grill,garden,96.13
+80,Classic Car Vacuum,automotive,83.68
+81,Eco Headphones,electronics,264.06
+82,Ultra Pillow,home,267.95
+83,Ultra Watch,fashion,94.67
+84,Mini Dumbbell Set,sports,279.91
+85,Classic Perfume,beauty,97.13
+86,Max RC Car,toys,67.44
+87,Classic Olive Oil,groceries,20.63
+88,Eco Novel,books,31.44
+89,Mini Shovel,garden,214.89
+90,Lite Tire Gauge,automotive,154.23
+91,Mini Charger,electronics,62.06
+92,Ultra Pillow,home,89.62
+93,Max Jacket,fashion,172.73
+94,Eco Running Shoes,sports,210.1
+95,Pro Shampoo,beauty,21.42
+96,Mini Plush Toy,toys,10.05
+97,Plus Coffee Beans,groceries,47.15
+98,Eco Notebook Set,books,20.31
+99,Pro Grill,garden,215.73
+100,Eco Tire Gauge,automotive,86.87
+101,Lite Headphones,electronics,488.28
+102,Eco Rug,home,198.37
+103,Max Sneakers,fashion,21.09
+104,Mini Dumbbell Set,sports,211.92
+105,Max Sunscreen,beauty,35.1
+106,Mini Puzzle,toys,36.11
+107,Classic Tea Set,groceries,42.25
+108,Plus Comic Bundle,books,9.91
+109,Mini Plant Pot,garden,68.7
+110,Max Tire Gauge,automotive,179.83
+111,Eco Charger,electronics,645.85
+112,Classic Cookware Set,home,268.49
+113,Lite Sneakers,fashion,201.52
+114,Plus Tent,sports,57.33
+115,Lite Shampoo,beauty,32.22
+116,Pro RC Car,toys,57.33
+117,Eco Tea Set,groceries,29.11
+118,Lite Atlas,books,29.48
+119,Max Plant Pot,garden,115.16
+120,Ultra Tire Gauge,automotive,171.06
+121,Max Monitor,electronics,134.66
+122,Max Pillow,home,140.49
+123,Eco Sunglasses,fashion,45.16
+124,Lite Tent,sports,309.43
+125,Ultra Shampoo,beauty,62.83
+126,Max Building Blocks,toys,80.12
+127,Lite Pasta Pack,groceries,11.39
+128,Eco Cookbook,books,42.9
+129,Classic Grill,garden,297.62
+130,Plus Seat Cover,automotive,142.63
+131,Classic Monitor,electronics,134.52
+132,Max Pillow,home,155.75
+133,Lite Sneakers,fashion,55.23
+134,Eco Tent,sports,338.59
+135,Pro Sunscreen,beauty,99.9
+136,Max Building Blocks,toys,11.59
+137,Classic Tea Set,groceries,39.77
+138,Ultra Atlas,books,29.72
+139,Mini Plant Pot,garden,312.26
+140,Classic Floor Mat,automotive,144.08
+141,Mini Charger,electronics,239.27
+142,Classic Rug,home,141.53
+143,Lite Jacket,fashion,118.31
+144,Mini Running Shoes,sports,89.57
+145,Lite Sunscreen,beauty,40.95
+146,Eco Puzzle,toys,146.43
+147,Eco Olive Oil,groceries,31.87
+148,Eco Novel,books,14.67
+149,Classic Plant Pot,garden,162.86
+150,Max Car Vacuum,automotive,18.73

@@ -1,0 +1,16 @@
+# JDBC connections for kind: ingest nodes. Credentials are not here: Ducta reads
+# <NAME>_USER / <NAME>_PASSWORD (DUCTA_CONNECT_USER, DUCTA_CONNECT_PASSWORD) from the
+# environment or .env. The driver JAR is pinned by SHA-256 — see README.
+sources:
+  ducta_connect:
+    type: sqlserver
+    host: localhost
+    port: 1433
+    database: education
+    description: "The demo's SQL Server (docker-compose.yml), loaded by scripts/load_sources.py"
+    # The Docker image's certificate is self-signed, so the TLS check fails without this.
+    # It encrypts but does not verify who answers: for a local dev server only. Against a
+    # real server drop it and install its CA in the Java truststore.
+    url_params: {trustServerCertificate: "true"}
+    driver:
+      sha256: "2329256a80fa179f4ee18432c648a442190d5a2c7ee78abd5d4a8e23346add8d"

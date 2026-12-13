@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: Silver — limpieza y validación de las transacciones
+requires_dates: false
+depends_on: [bronze.ingestion]
+metadata: {tags: [silver, cleaning, quality, fraud]}
+
+nodes:
+  silver.clean_transactions:
+    description: Duplicados exactos y filas con nulos fuera; tipos y rangos comprobados
+    run: src.silver:clean_transactions
+    inputs: {transactions: bronze.fraud.transactions}
+    outputs: [silver.fraud.transactions]
+    # Comprobaciones sobre la SALIDA, antes de escribirla.
+    quality:
+      fail_fast: false
+      null_rate: {columns: [Time, Amount, Class], threshold: 0.0}
+      range: {column: Amount, min: 0}
+      # Perder en limpieza un 5 % o más de las transacciones (284 807 de origen, 1 081 duplicados
+      # hoy: un 0,4 %) indicaría un problema de datos.
+      row_count: {min: 270000}
+      gate: {max_errors: 0, on_fail: skip_downstream}

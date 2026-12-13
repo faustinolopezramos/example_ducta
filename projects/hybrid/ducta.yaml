@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=.ducta/schema/project.json
+version: 2
+project: hybrid_orders
+description: >
+  Lambda architecture over an order stream — a speed layer (Kafka → Delta,
+  stream-static join, sliding window) and a batch layer that reconciles it —
+  plus a `type: hybrid` pipeline that runs a batch phase and then a streaming
+  phase in one execution.
+
+paths: {input: data/lake, output: data/lake}
+
+settings:
+  mode: local
+  max_parallel_nodes: 2
+  execution_timeout_seconds: 3600
+  log_level: INFO
+
+  # Streaming
+  max_streaming_pipelines: 1
+  streaming_transform_modules: [src.streaming_orders]
+
+  quality:
+    enabled: true
+    output:
+      format: json
+      base_path: ${paths.output}/${env}/quality
+
+  # No connector coordinates: Ducta adds the Kafka and Delta jars built for the
+  # installed PySpark, so the same project runs on Spark 3.5 and 4.
+  spark_config:
+    # order_date and the Silver partitions come from event_time: in UTC, not in the
+    # time zone of whichever machine runs the demo.
+    spark.sql.session.timeZone: UTC
+
+# Values a dataset gets unless it sets its own, by glob, in order. Say it here
+# once instead of on every dataset (see catalog/).
+defaults:
+  catalog:
+    "seed.*":
+      format: csv
+      options: {header: true, inferSchema: true}
+      quality: {empty_dataset: true}
+    "*.dimensions.*": {format: delta, write: {mode: overwrite}}
+    "hybrid.*": {format: delta, write: {mode: overwrite}}
+    "bronze.*": {quality: {empty_dataset: true}}
+    "hybrid.bronze.*": {quality: {empty_dataset: true}}
+
+environments:
+  dev:
+    settings: {log_level: DEBUG, max_parallel_nodes: 1, execution_timeout_seconds: 1800}
+  sandbox:
+    settings: {max_streaming_pipelines: 2}
+  prod:
+    settings: {max_parallel_nodes: 4, execution_timeout_seconds: 7200, max_streaming_pipelines: 3}

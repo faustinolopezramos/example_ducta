@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: Batch layer — exact daily recompute over silver.orders.enriched
+requires_dates: false
+depends_on: [silver.dimensions]
+metadata: {tags: [gold, batch, reconciliation, lambda-batch-layer], owner: gold-team}
+
+# The other half of the Lambda picture: re-reads the table the stream keeps
+# appending to as a batch snapshot, and recomputes the same grouping at daily
+# grain — no windows, no watermark, no late-data approximation. Compare it
+# with gold/sales_realtime_by_segment to watch the two layers converge.
+#
+# Deliberately not depends_on: [orders.realtime_stream]: a streaming pipeline
+# never "completes" for a batch one to wait on. Run it once the stream has
+# produced data (see README).
+nodes:
+  gold.sales_daily_reconciled:
+    description: Daily revenue and orders per segment and category, exact
+    run: src.gold_batch:reconcile_daily_sales
+    inputs: {orders_enriched: silver.orders.enriched}
+    outputs: [gold.sales.daily_reconciled]
+    quality:
+      checks:
+        null_rate: {columns: [customer_segment, product_category], threshold: 0.0}
+        range: {column: revenue, min: 0.0}
+      gate: {max_errors: 0}

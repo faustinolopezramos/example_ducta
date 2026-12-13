@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=.ducta/schema/catalog.json
+#
+# Cada dataset, una vez. Formato y contrato de bronze/silver/gold: ver ducta.yaml.
+
+# ── Fuente: el CSV tal como llegó ───────────────────────────────────────────
+source.creditcard_csv:
+  description: creditcard.csv — transacciones con componentes PCA V1..V28, Amount y Class (1 = fraude)
+  format: csv
+  path: ${paths.input}/creditcard.csv
+  options: {header: true, inferSchema: true}
+  quality:
+    fail_fast: true
+    empty_dataset: true
+    schema:
+      expected_columns: [Time, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, Amount, Class]
+
+# ── Bronze: copia fiel + metadatos de ingesta ───────────────────────────────
+bronze.fraud.transactions:
+  description: Transacciones tal como llegaron, con _ingested_at. Sin limpieza.
+
+# ── Silver: limpio y validado ───────────────────────────────────────────────
+silver.fraud.transactions:
+  description: Sin duplicados exactos, sin nulos, Class en {0,1}, Amount y Time no negativos
+
+# ── Gold: features para el modelo ───────────────────────────────────────────
+gold.fraud.features:
+  description: Features del modelo (V1..V28 + tiempo y monto derivados) y la etiqueta Class. Time solo sirve para el split temporal.
+
+gold.fraud.model_metrics:
+  description: Métricas de validación y test del modelo registrado, frente al baseline

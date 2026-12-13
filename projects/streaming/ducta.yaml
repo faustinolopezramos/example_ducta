@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=.ducta/schema/project.json
+version: 2
+project: fraud_streaming
+description: >
+  Structured Streaming Medallion over Kafka — Bronze (raw), Silver (clean),
+  Gold (fraud scoring on a 5-minute sliding window) — all in Delta.
+
+paths: {input: data/raw, output: data/lake}
+
+settings:
+  mode: local
+  max_parallel_nodes: 2
+  execution_timeout_seconds: 3600
+  log_level: INFO
+  max_streaming_pipelines: 1
+  streaming_transform_modules: [src.streaming_fraud_realtime]
+
+  # No connector coordinates: Ducta adds the Kafka and Delta jars built for the
+  # installed PySpark, so the same project runs on Spark 3.5 and 4.
+  spark_config:
+    # Silver partitions by year/month/day of event_time: in UTC, not in the time zone
+    # of whichever machine runs the demo.
+    spark.sql.session.timeZone: UTC
+
+environments:
+  dev:
+    settings: {log_level: DEBUG, max_parallel_nodes: 1, execution_timeout_seconds: 1800}
+  sandbox:
+    settings: {max_streaming_pipelines: 2}
+  prod:
+    settings: {max_parallel_nodes: 4, execution_timeout_seconds: 7200, max_streaming_pipelines: 3}

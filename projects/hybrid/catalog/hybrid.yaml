@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../.ducta/schema/catalog.json
+#
+# Hybrid pipeline: its own copy of the dimensions. orders.hybrid_enrichment runs
+# its batch phase itself, so it writes its own tables (data/lake/<env>/hybrid/...)
+# rather than sharing the Lambda ones. Format and overwrite mode come from
+# `defaults.catalog["hybrid.*"]`; the bronze contract from "hybrid.bronze.*".
+hybrid.bronze.customers:
+  description: Customers CSV landed as Delta (hybrid batch phase)
+
+hybrid.bronze.products:
+  description: Products CSV landed as Delta (hybrid batch phase)
+
+hybrid.silver.customers:
+  description: Latest record per customer (hybrid batch phase)
+
+hybrid.silver.products:
+  description: Deduplicated products (hybrid batch phase)

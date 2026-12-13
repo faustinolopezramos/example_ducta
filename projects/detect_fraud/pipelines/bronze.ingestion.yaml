@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+#
+# Bronze: el CSV aterriza sin tocar nada. Si limpiáramos aquí, no podríamos demostrar
+# qué decía la fuente.
+description: Bronze — creditcard.csv a Parquet, sin limpieza
+requires_dates: false
+metadata: {tags: [bronze, ingestion, fraud]}
+
+nodes:
+  bronze.land_transactions:
+    description: Copia fiel de la fuente + _ingested_at
+    run: src.bronze:land_transactions
+    inputs: {raw: source.creditcard_csv}
+    outputs: [bronze.fraud.transactions]
+    quality:
+      empty_dataset: true
+      row_count: {min: 280000}
+      gate: {max_errors: 0, on_fail: stop_all}

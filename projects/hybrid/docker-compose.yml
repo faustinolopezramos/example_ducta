@@ -1,0 +1,31 @@
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda@sha256:8cb52078690728e2b3d1507fc84eda4c07d4d59bd8fa241e9b1cc7eb7de096c9  # v26.1.9
+    profiles: ["streaming"]
+    command:
+      - redpanda
+      - start
+      - --smp 1
+      - --memory 1G
+      - --overprovisioned
+      - --node-id 0
+      - --kafka-addr PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
+      - --advertise-kafka-addr PLAINTEXT://redpanda:29092,OUTSIDE://localhost:9092
+      - --pandaproxy-addr 0.0.0.0:8082
+      - --advertise-pandaproxy-addr localhost:8082
+    ports:
+      - "8082:8082"
+      - "9092:9092"
+      - "29092:29092"
+
+  connect:
+    image: docker.redpanda.com/redpandadata/connect@sha256:3c2d13cfd8812f3993be3d357c731ccff2de0fa49b3384c5df3d46e3040d41ab  # 4.95.0
+    profiles: ["streaming"]
+    ports:
+      - "4195:4195"
+    environment:
+      - REDPANDA_BROKERS=redpanda:29092
+      - REDPANDA_TOPIC=orders-events
+    volumes:
+      - ./config.yml:/connect.yaml
+    command: ["run", "/connect.yaml"]

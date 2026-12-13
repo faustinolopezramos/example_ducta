@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: >
+  Medallion: Kafka → Bronze Delta (raw) → Silver Delta (clean) → Gold Delta
+  (fraud predictions on a sliding window)
+type: streaming
+requires_dates: false
+metadata:
+  owner: fraud-team
+
+# What every stream node here shares, written once: append-only Delta sinks that
+# merge new columns, a 10-second micro-batch, the checkpoint folder and the state's
+# partitions. A node states only what is its own (its query name, a watermark).
+defaults:
+  stream:
+    output: {options: {mergeSchema: "true"}}
+    streaming:
+      output_mode: append
+      trigger: {type: processing_time, interval: 10 seconds}
+      # One folder: Ducta adds <pipeline>/<node> (`ducta stream plan` prints each path).
+      checkpoint_location: ${paths.output}/${env}/checkpoints
+      # Silver (dedup) and gold (window) keep state, and Spark fixes the state's partition
+      # count in the checkpoint on the first run. Set it here rather than inherit twice
+      # this laptop's cores; size it to production before the first real run.
+      shuffle_partitions: 4
+
+nodes:
+  bronze_ingest_redpanda:
+    description: Raw Kafka events to Delta Bronze, untransformed
+    kind: stream
+    stream:
+      input:
+        format: kafka
+        options:
+          kafka.bootstrap.servers: localhost:9092
+          subscribe: ecommerce-events
+          startingOffsets: latest
+          failOnDataLoss: "false"
+          maxOffsetsPerTrigger: "100"
+      transform: {key: ingest_bronze_events, module: src.streaming_fraud_realtime}
+      output:
+        format: delta
+        path: ${paths.output}/${env}/bronze/fraud_events
+      streaming:
+        query_name: bronze_ingest_redpanda
+
+  silver_clean_events:
+    description: Parse the Kafka JSON, drop nulls and standardise types
+    kind: stream
+    after: [bronze_ingest_redpanda]
+    stream:
+      input:
+        # Reads the Delta table as a stream (`delta` is an alias of `delta_stream`).
+        format: delta_stream
+        path: ${paths.output}/${env}/bronze/fraud_events
+        # Not 1: each Silver commit writes several files, so a 1-file cap downstream
+        # reads slower than the chain writes and Gold falls further behind on every
+        # trigger (observed: Silver at version 101, Gold had read up to 20). Each
+        # trigger takes what is there.
+        options: {maxFilesPerTrigger: "1000"}
+      transform: {key: clean_silver_events, module: src.streaming_fraud_realtime}
+      output:
+        format: delta
+        path: ${paths.output}/${env}/silver/fraud_events_clean
+        partitionBy: [year, month, day]
+      streaming:
+        query_name: silver_clean_events
+
+  gold_fraud_predictions:
+    description: Fraud scoring on a 5-minute sliding window, HIGH/MEDIUM/LOW
+    kind: stream
+    after: [silver_clean_events]
+    stream:
+      input:
+        format: delta_stream
+        path: ${paths.output}/${env}/silver/fraud_events_clean
+        options: {maxFilesPerTrigger: "1000"}
+      transform:
+        key: score_fraud_event
+        module: src.streaming_fraud_realtime
+        params:
+          amount_threshold: 150.0
+          high_risk_countries: [MX, NG, RU]
+      output:
+        format: delta
+        path: ${paths.output}/${env}/gold/fraud_predictions
+      streaming:
+        query_name: gold_fraud_predictions
+        # On `streaming:`, where the engine documents it (not on `input:`).
+        watermark: {column: event_time, delay: 30 seconds}
+    # Checked on every micro-batch, before it reaches the table: a batch that fails goes
+    # whole to data/lake/<env>/quarantine/<pipeline>/gold_fraud_predictions, and each
+    # batch's result is kept in data/lake/<env>/quality/<pipeline>/gold_fraud_predictions/.
+    quality:
+      checks:
+        range: {column: score, min: 0.0}
+        null_rate: {columns: [user_id, event_id, prediction, risk_level], threshold: 0.0}
+      gate: {max_errors: 0}

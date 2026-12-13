@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: >
+  Lambda speed layer — Kafka → Bronze Delta → Silver enriched (stream-static
+  join) → Gold 5-minute sliding window
+type: streaming
+requires_dates: false
+metadata: {tags: [streaming, kafka, delta, lambda-speed-layer]}
+
+# What every stream node here shares, written once: append-only Delta sinks that
+# merge new columns, a 10-second micro-batch, the checkpoint folder and the state's
+# partitions. A node states only what differs (gold's 15-second trigger, its query name).
+defaults:
+  stream:
+    output: {options: {mergeSchema: "true"}}
+    streaming:
+      output_mode: append
+      trigger: {type: processing_time, interval: 10 seconds}
+      # One folder: Ducta adds <pipeline>/<node> (`ducta stream plan` prints each path).
+      checkpoint_location: ${paths.output}/${env}/checkpoints
+      # Silver (dedup) and gold (window) keep state, and Spark fixes the state's partition
+      # count in the checkpoint on the first run. Set it here rather than inherit twice
+      # this laptop's cores; size it to production before the first real run.
+      shuffle_partitions: 4
+
+nodes:
+  bronze_ingest_orders_stream:
+    description: Raw order events from Redpanda (topic orders-events) to Delta Bronze
+    kind: stream
+    stream:
+      input:
+        format: kafka
+        options:
+          kafka.bootstrap.servers: localhost:9092
+          subscribe: orders-events
+          startingOffsets: latest
+          failOnDataLoss: "false"
+          maxOffsetsPerTrigger: "200"
+      transform: {key: ingest_bronze_orders, module: src.streaming_orders}
+      output:
+        format: delta
+        path: ${paths.output}/${env}/bronze/orders_stream
+      streaming:
+        query_name: bronze_ingest_orders_stream
+
+  silver_orders_enriched:
+    description: >
+      Parse the order JSON, deduplicate with a watermark, and enrich it with
+      silver.dimensions via a stream-static join
+    kind: stream
+    after: [bronze_ingest_orders_stream]
+    stream:
+      input:
+        # Reads the Delta table as a stream (`delta` is an alias of `delta_stream`).
+        format: delta_stream
+        path: ${paths.output}/${env}/bronze/orders_stream
+        options:
+          # Not 1: with the join's write fan-out, a 1-file cap drains slower
+          # than Bronze commits, the backlog grows and Gold's windows never
+          # close (observed: 26 micro-batches, 13 minutes, 0 output rows).
+          maxFilesPerTrigger: "1000"
+      # The static side of the stream-static join, by catalog name: the transform
+      # gets params.customers / params.products ({dataset, format, path}) and re-reads
+      # them on every micro-batch with ducta.stream.read_lookup.
+      lookups:
+        customers: silver.dimensions.customers
+        products: silver.dimensions.products
+      transform: {key: enrich_orders_stream_static_join, module: src.streaming_orders}
+      # A catalog dataset, by name: format, path, partitioning and sink options come
+      # from catalog/silver.yaml, and Ducta knows this node is what the batch layer
+      # (gold.batch_reconciliation) and gold below read. A named sink takes its options
+      # from the catalog, not from `defaults.stream.output` above.
+      output: silver.orders.enriched
+      streaming:
+        query_name: silver_orders_enriched
+        # No `watermark` here: it would apply to the raw Kafka envelope, which
+        # has no event_time yet. The transform sets it after parsing.
+
+  gold_sales_realtime_by_segment:
+    description: >
+      Speed layer — 5-minute window sliding every minute over orders_enriched,
+      by customer_segment and product_category
+    kind: stream
+    after: [silver_orders_enriched]
+    stream:
+      # The table silver_orders_enriched writes, by name: a Delta stream. Ducta caps
+      # each micro-batch at 1000 files by default (not 1: see the README's tuning note).
+      input: silver.orders.enriched
+      transform: {key: aggregate_sales_realtime, module: src.streaming_orders}
+      output:
+        format: delta
+        path: ${paths.output}/${env}/gold/sales_realtime_by_segment
+      streaming:
+        query_name: gold_sales_realtime_by_segment
+        trigger: {type: processing_time, interval: 15 seconds}
+        # Correct here: this node's raw input already has event_time.
+        watermark: {column: event_time, delay: 1 minute}
+    # Checked on every micro-batch, before it reaches the table: a batch that fails goes
+    # whole to data/lake/<env>/quarantine/orders.realtime_stream/<node>, and each batch's
+    # result is kept in data/lake/<env>/quality/orders.realtime_stream/<node>/history.json.
+    quality:
+      checks:
+        range: {column: revenue, min: 0.0}
+        null_rate: {columns: [customer_segment, product_category], threshold: 0.0}
+      gate: {max_errors: 0}

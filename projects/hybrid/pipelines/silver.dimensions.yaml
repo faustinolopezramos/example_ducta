@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../.ducta/schema/pipeline.json
+description: Silver — deduplicate and validate customers and products
+requires_dates: false
+depends_on: [bronze.dimensions]
+metadata: {tags: [silver, dimensions, quality]}
+
+# The static side of the speed layer's stream-static join. Re-running this
+# pipeline with corrected data is picked up by the running stream.
+nodes:
+  silver.clean_customers:
+    description: Latest record per customer; valid segment and country
+    run: src.dimensions:clean_customers
+    inputs: {customers: bronze.dimensions.customers}
+    outputs: [silver.dimensions.customers]
+    quality:
+      profile: customers_dimension          # checks in quality/profiles.yaml
+      gate: {max_errors: 0}
+
+  silver.clean_products:
+    description: Deduplicated products; valid category, non-negative base price
+    run: src.dimensions:clean_products
+    inputs: {products: bronze.dimensions.products}
+    outputs: [silver.dimensions.products]
+    quality:
+      profile: products_dimension
+      gate: {max_errors: 0}

@@ -1,0 +1,11 @@
+# Everything the batch demo needs to run: pip install -r requirements.txt
+#
+# Ducta 0.4.0 or later: the version this project is verified with. It installs PySpark
+# (4.2 on a fresh environment) and, for each local session, the JDBC driver this project
+# declares in sources.yaml. Python 3.11-3.15; Java 17 or 21.
+ducta[all]>=0.4.0
+
+# Not a Ducta dependency: src/ml.py imports it directly. On macOS it also needs the OpenMP
+# library, which pip cannot install: `brew install libomp`, or in a conda environment
+# `conda install -c conda-forge llvm-openmp`. `ducta check -e dev` says if it is missing.
+xgboost>=2.0
